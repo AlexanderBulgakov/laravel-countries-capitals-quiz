@@ -11,6 +11,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property Carbon $observed_at
+ * @property WeatherCode $weather_code
  */
 class CapitalWeather extends Model
 {

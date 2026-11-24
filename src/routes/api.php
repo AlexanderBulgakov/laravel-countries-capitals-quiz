@@ -11,6 +11,10 @@ Route::prefix('v1')
         Route::post('/tokens', [TokenController::class, 'store'])
             ->name('tokens.store');
 
+        Route::get('/countries/{country}', [CountryController::class, 'show'])
+            ->whereNumber('country')
+            ->name('countries.show');
+
         Route::get('/countries', [CountryController::class, 'index'])
             ->name('countries.index');
 
