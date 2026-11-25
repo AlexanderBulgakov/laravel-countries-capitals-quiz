@@ -1,5 +1,6 @@
+@use ('App\Services\Leaderboard\Leaderboard')
 <x-layout title="Leaderboard">
-    <h1 class="mb-6 text-2xl font-semibold">Top 100 Leaderboard</h1>
+    <h1 class="mb-6 text-2xl font-semibold">Top {{ Leaderboard::TOP_LIMIT }} Leaderboard</h1>
 
     <div class="overflow-x-auto rounded-md border border-gray-300 bg-white">
         @if ($userRank)
