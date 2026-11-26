@@ -6,7 +6,9 @@ use App\Enums\Difficulty;
 use App\Enums\Lifeline;
 use App\Enums\QuizMode;
 use App\Enums\QuizOutcome;
+use App\Events\QuizAttemptFinished;
 use App\Exceptions\LifelineUnavailable;
+use App\Models\User;
 use App\Services\Quiz\State\QuizStateStore;
 
 /**
@@ -204,6 +206,21 @@ class GuestQuizSession
     public function answers(): array
     {
         return data_get($this->store->get(), 'answers', []);
+    }
+
+    public function dispatchFinishedEvent(User $user): void
+    {
+        $lastResult = $this->lastResult();
+
+        QuizAttemptFinished::dispatch(
+            user: $user,
+            mode: QuizMode::from($lastResult['mode']),
+            outcome: QuizOutcome::from($lastResult['outcome']),
+            score: $lastResult['score'],
+            money: $lastResult['money'],
+            stoppedAtQuestion: $lastResult['stopped_at_question'],
+            answers: $this->answers()
+        );
     }
 
     public function hiddenOptionIds(): array
