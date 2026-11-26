@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Services\Quiz\State\QuizStateStore;
+use App\Services\Quiz\State\SessionQuizStateStore;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\ServiceProvider;
 
@@ -12,7 +14,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(QuizStateStore::class, SessionQuizStateStore::class);
     }
 
     /**
