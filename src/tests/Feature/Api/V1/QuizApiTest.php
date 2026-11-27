@@ -95,10 +95,63 @@ it('returns 422 when mode does not exist', function () {
         ->assertJsonValidationErrors(['mode']);
 });
 
-it('returns 401 without token', function () {
-    $response = $this->postJson(route('api.v1.quiz.store'), [
-        'mode' => 'country-capitals',
-    ]);
+it('returns the current quiz state without changing it', function () {
+    $this->freezeTime();
 
-    $response->assertStatus(401);
+    $responseStart = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), [
+            'mode' => 'country-capitals',
+        ]);
+
+    $startQuestion = $responseStart->json('question');
+    $startCache = Cache::get("quiz:user:{$this->user->id}");
+
+    $this->travel(5)->seconds();
+
+    $responseContinue = $this->withToken($this->token)
+        ->getJson(route('api.v1.quiz.show'));
+
+    $continueCache = Cache::get("quiz:user:{$this->user->id}");
+
+    $responseStart->assertCreated()
+        ->assertJsonPath('question', $startQuestion);
+
+    $responseContinue->assertOk()
+        ->assertJsonPath('question', $startQuestion)
+        ->assertJsonPath('remaining_seconds', 11);
+
+    expect($startCache)->not->toBeNull()
+        ->and($continueCache)->toBe($startCache);
 });
+
+it('returns 404 when no quiz has been started', function () {
+    $response = $this->withToken($this->token)
+        ->getJson(route('api.v1.quiz.show'));
+
+    $response->assertNotFound()
+        ->assertJsonPath('message', 'No quiz in progress.');
+});
+
+it('still returns an expired question so the client can submit the timeout', function () {
+    $responseStart = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), [
+            'mode' => 'country-capitals',
+        ]);
+
+    $this->travel(17)->seconds();
+
+    $responseContinue = $this->withToken($this->token)
+        ->getJson(route('api.v1.quiz.show'));
+
+    $responseStart->assertCreated();
+
+    $responseContinue->assertOk()
+        ->assertJsonPath('remaining_seconds', 0);
+});
+
+it('returns 401 without token', function (string $method, string $route) {
+    $this->json($method, route($route))->assertUnauthorized();
+})->with([
+    'start quiz' => ['POST', 'api.v1.quiz.store'],
+    'show quiz' => ['GET', 'api.v1.quiz.show'],
+]);

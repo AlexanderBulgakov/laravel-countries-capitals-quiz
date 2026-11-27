@@ -33,6 +33,9 @@ Route::prefix('v1')
             Route::prefix('quiz')->name('quiz.')->group(function () {
                 Route::post('/', [QuizController::class, 'store'])
                     ->name('store');
+
+                Route::get('/', [QuizController::class, 'show'])
+                    ->name('show');
             });
         });
     });

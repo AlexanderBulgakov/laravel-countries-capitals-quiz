@@ -29,6 +29,18 @@ class QuizController extends Controller
         return response()->json($this->stateResponse($quizSession, $question), 201);
     }
 
+    public function show(Request $request): JsonResponse
+    {
+        $quizSession = $this->quizSession($request);
+        $question = $quizSession->current();
+
+        if (is_null($question)) {
+            return response()->json(['message' => 'No quiz in progress.'], 404);
+        }
+
+        return response()->json($this->stateResponse($quizSession, $question));
+    }
+
     private function stateResponse(GuestQuizSession $quizSession, GeneratedQuestion $question): array
     {
         return [
