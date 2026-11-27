@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\CountryController;
 use App\Http\Controllers\Api\V1\LeaderboardController;
+use App\Http\Controllers\Api\V1\QuizController;
 use App\Http\Controllers\Api\V1\TokenController;
 use App\Http\Controllers\Api\V1\UserController;
 use Illuminate\Support\Facades\Route;
@@ -28,5 +29,10 @@ Route::prefix('v1')
 
             Route::get('/me', [UserController::class, 'me'])
                 ->name('user.me');
+
+            Route::prefix('quiz')->name('quiz.')->group(function () {
+                Route::post('/', [QuizController::class, 'store'])
+                    ->name('store');
+            });
         });
     });

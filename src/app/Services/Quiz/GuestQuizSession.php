@@ -67,6 +67,13 @@ class GuestQuizSession
         );
     }
 
+    public function isInProgress(): bool
+    {
+        $pending = data_get($this->store->get(), 'pending');
+
+        return $pending !== null && ! $this->isExpired($pending);
+    }
+
     public function submitAnswer(?int $selectedCountryId): AnswerResult
     {
         $state = $this->store->get();
