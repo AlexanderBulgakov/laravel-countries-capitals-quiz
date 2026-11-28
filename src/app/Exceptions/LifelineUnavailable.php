@@ -30,6 +30,9 @@ class LifelineUnavailable extends RuntimeException implements ShouldntReport
 
     public function render(): JsonResponse
     {
-        return response()->json(['error' => $this->reason], 409);
+        return response()->json([
+            'message' => $this->getMessage(),
+            'error' => $this->reason,
+        ], 409);
     }
 }

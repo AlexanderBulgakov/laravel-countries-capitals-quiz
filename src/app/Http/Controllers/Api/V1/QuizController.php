@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Enums\Lifeline;
 use App\Enums\QuizMode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StartQuizRequest;
 use App\Http\Requests\Api\V1\SubmitAnswerRequest;
+use App\Models\User;
 use App\Services\Quiz\AnswerResult;
 use App\Services\Quiz\GeneratedQuestion;
 use App\Services\Quiz\GuestQuizSession;
@@ -54,11 +56,36 @@ class QuizController extends Controller
         $optionId = $request->filled('option_id') ? $request->integer('option_id') : null;
         $result = $quizSession->submitAnswer($optionId);
 
-        if ($result->finished) {
-            $quizSession->dispatchFinishedEvent($request->user());
-        }
+        $this->dispatchIfFinished($result, $quizSession, $request->user());
 
         return response()->json($this->resultResponse($result, $quizSession));
+    }
+
+    public function lifeline(Request $request, Lifeline $lifeline): JsonResponse
+    {
+        $quizSession = $this->quizSession($request);
+
+        return response()->json(match ($lifeline) {
+            Lifeline::FiftyFifty => ['hidden_option_ids' => $quizSession->useFiftyFifty()],
+            Lifeline::ExtraTime => ['remaining_seconds' => $quizSession->useExtraTime()],
+            Lifeline::Skip => $this->skipResponse($quizSession, $request->user()),
+        });
+    }
+
+    private function skipResponse(GuestQuizSession $quizSession, User $user): array
+    {
+        $result = $quizSession->skip();
+
+        $this->dispatchIfFinished($result, $quizSession, $user);
+
+        return $this->resultResponse($result, $quizSession);
+    }
+
+    private function dispatchIfFinished(AnswerResult $result, GuestQuizSession $quizSession, User $user): void
+    {
+        if ($result->finished) {
+            $quizSession->dispatchFinishedEvent($user);
+        }
     }
 
     private function resultResponse(AnswerResult $result, GuestQuizSession $quizSession): array

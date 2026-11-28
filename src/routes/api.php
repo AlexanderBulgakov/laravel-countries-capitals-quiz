@@ -39,6 +39,9 @@ Route::prefix('v1')
 
                 Route::post('/answer', [QuizController::class, 'answer'])
                     ->name('answer');
+
+                Route::post('/lifelines/{lifeline}', [QuizController::class, 'lifeline'])
+                    ->name('lifeline');
             });
         });
     });
