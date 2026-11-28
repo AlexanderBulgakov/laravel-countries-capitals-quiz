@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Enums\QuizMode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StartQuizRequest;
+use App\Http\Requests\Api\V1\SubmitAnswerRequest;
+use App\Services\Quiz\AnswerResult;
 use App\Services\Quiz\GeneratedQuestion;
 use App\Services\Quiz\GuestQuizSession;
 use App\Services\Quiz\QuestionPresenter;
@@ -39,6 +41,42 @@ class QuizController extends Controller
         }
 
         return response()->json($this->stateResponse($quizSession, $question));
+    }
+
+    public function answer(SubmitAnswerRequest $request): JsonResponse
+    {
+        $quizSession = $this->quizSession($request);
+
+        if (is_null($quizSession->current())) {
+            return response()->json(['message' => 'No quiz in progress.'], 409);
+        }
+
+        $optionId = $request->filled('option_id') ? $request->integer('option_id') : null;
+        $result = $quizSession->submitAnswer($optionId);
+
+        if ($result->finished) {
+            $quizSession->dispatchFinishedEvent($request->user());
+        }
+
+        return response()->json($this->resultResponse($result, $quizSession));
+    }
+
+    private function resultResponse(AnswerResult $result, GuestQuizSession $quizSession): array
+    {
+        return [
+            'correct' => $result->correct,
+            'correct_country_id' => $result->correctCountryId,
+            'score' => $result->score,
+            'finished' => $result->finished,
+            'outcome' => $result->outcome?->value,
+            'next_question' => $result->nextQuestion ? $this->presenter->present($result->nextQuestion) : null,
+            // null when finished — "time remaining" is meaningless once the
+            // game is over. question_number below is NOT nulled the same way —
+            // "which question you were on" stays a meaningful fact even after
+            // losing.
+            'remaining_seconds' => $result->finished ? null : $quizSession->remainingSeconds(),
+            'question_number' => $quizSession->questionNumber(),
+        ];
     }
 
     private function stateResponse(GuestQuizSession $quizSession, GeneratedQuestion $question): array

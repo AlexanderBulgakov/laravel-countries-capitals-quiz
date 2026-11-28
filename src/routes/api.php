@@ -36,6 +36,9 @@ Route::prefix('v1')
 
                 Route::get('/', [QuizController::class, 'show'])
                     ->name('show');
+
+                Route::post('/answer', [QuizController::class, 'answer'])
+                    ->name('answer');
             });
         });
     });
