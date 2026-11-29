@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Lifeline;
 use App\Enums\QuizOutcome;
 use App\Events\QuizAttemptFinished;
 use App\Models\Capital;
@@ -156,12 +157,13 @@ it('still returns an expired question so the client can submit the timeout', fun
         ->assertJsonPath('remaining_seconds', 0);
 });
 
-it('returns 401 without token', function (string $method, string $route) {
-    $this->json($method, route($route))->assertUnauthorized();
+it('returns 401 without token', function (string $method, string $route, array $params = []) {
+    $this->json($method, route($route, $params))->assertUnauthorized();
 })->with([
     'start quiz' => ['POST', 'api.v1.quiz.store'],
     'show quiz' => ['GET', 'api.v1.quiz.show'],
     'answer' => ['POST', 'api.v1.quiz.answer'],
+    'lifeline' => ['POST', 'api.v1.quiz.lifeline', ['lifeline' => 'skip']],
 ]);
 
 it('continues the quiz after a correct answer', function () {
@@ -230,7 +232,7 @@ it('finishes the quiz after a wrong answer', function () {
         ->assertJsonPath('next_question', null);
 });
 
-it('	finishes with timeout when answering after the deadline, even correctly', function () {
+it('finishes with timeout when answering after the deadline, even correctly', function () {
     $responseStart = $this->withToken($this->token)
         ->postJson(route('api.v1.quiz.store'), [
             'mode' => 'country-capitals',
@@ -308,3 +310,191 @@ it('returns 422 for an invalid option_id', function (array $args, string $errorT
     'missing option_id' => [[], 'The option id field must be present.'],
     'non-integer option_id' => [['option_id' => 'abc'], 'The option id field must be an integer.'],
 ]);
+
+it('fifty-fifty hides two wrong options and keeps them in the state', function () {
+    $responseStart = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), [
+            'mode' => 'country-capitals',
+        ]);
+
+    $response5050 = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::FiftyFifty));
+
+    $hiddenOptionIds = $response5050->json('hidden_option_ids');
+    $pending = pendingQuestion($this->user);
+    $correctId = $pending['target_country_id'];
+
+    $responseContinue = $this->withToken($this->token)
+        ->getJson(route('api.v1.quiz.show'));
+
+    $responseStart->assertCreated()
+        ->assertJsonPath('hidden_option_ids', []);
+    $response5050->assertOk()
+        ->assertJsonCount(2, 'hidden_option_ids');
+    $responseContinue->assertOk()
+        ->assertJsonPath('hidden_option_ids', $hiddenOptionIds)
+        ->assertJsonPath('used_lifelines', [Lifeline::FiftyFifty->value]);
+
+    expect($hiddenOptionIds)
+        ->each->toBeIn($pending['option_country_ids'])
+        ->and($hiddenOptionIds)->not->toContain($correctId);
+});
+
+it('extra time adds 10 seconds to the current question', function () {
+    $this->freezeTime();
+
+    $responseStart = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), [
+            'mode' => 'country-capitals',
+        ]);
+
+    $response10 = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::ExtraTime));
+
+    $responseContinue = $this->withToken($this->token)
+        ->getJson(route('api.v1.quiz.show'));
+
+    $responseStart->assertCreated();
+    $response10->assertOk()
+        ->assertJsonPath('remaining_seconds', 26);
+    $responseContinue->assertOk()
+        ->assertJsonPath('remaining_seconds', 26)
+        ->assertJsonPath('used_lifelines', [Lifeline::ExtraTime->value]);
+});
+
+it('skip moves to the next question without scoring', function () {
+    $this->freezeTime();
+
+    $responseStart = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), [
+            'mode' => 'country-capitals',
+        ]);
+
+    Event::fake([QuizAttemptFinished::class]);
+
+    $responseSkip = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::Skip));
+
+    Event::assertNotDispatched(QuizAttemptFinished::class);
+
+    $responseContinue = $this->withToken($this->token)
+        ->getJson(route('api.v1.quiz.show'));
+
+    $responseStart->assertCreated()
+        ->assertJsonPath('question_number', 1)
+        ->assertJsonPath('score', 0)
+        ->assertJsonPath('used_lifelines', []);
+    $responseSkip->assertOk()
+        ->assertJsonPath('question_number', 2)
+        ->assertJsonPath('score', 0)
+        ->assertJsonPath('finished', false)
+        ->assertJsonCount(4, 'next_question.options')
+        ->assertJsonStructure(['next_question' => ['prompt', 'options' => ['*' => ['id', 'label']]]]);
+    $responseContinue->assertOk()
+        ->assertJsonPath('question_number', 2)
+        ->assertJsonPath('score', 0)
+        ->assertJsonPath('used_lifelines', [Lifeline::Skip->value])
+        ->assertJsonCount(4, 'question.options')
+        ->assertJsonStructure(['question' => ['prompt', 'options' => ['*' => ['id', 'label']]]]);
+});
+
+it('skip on the last question completes the quiz and dispatches the event', function () {
+    $responseStart = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), [
+            'mode' => 'country-capitals',
+        ]);
+
+    // Answer questions 1-9 correctly to reach the last one
+    foreach (range(1, 9) as $questionNumber) {
+        $this->withToken($this->token)
+            ->postJson(route('api.v1.quiz.answer'), [
+                'option_id' => pendingQuestion($this->user)['target_country_id'],
+            ])
+            ->assertOk()
+            ->assertJsonPath('correct', true);
+    }
+
+    Event::fake([QuizAttemptFinished::class]);
+
+    $responseSkip = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::Skip));
+
+    Event::assertDispatched(QuizAttemptFinished::class, fn (QuizAttemptFinished $event) => $event->user->is($this->user)
+        && $event->outcome === QuizOutcome::Completed
+        && $event->score === 9
+    );
+
+    $responseStart->assertCreated();
+    $responseSkip->assertOk()
+        ->assertJsonPath('correct', false)
+        ->assertJsonPath('score', 9)
+        ->assertJsonPath('finished', true)
+        ->assertJsonPath('outcome', QuizOutcome::Completed->value)
+        ->assertJsonPath('next_question', null)
+        ->assertJsonPath('remaining_seconds', null)
+        ->assertJsonPath('question_number', 10);
+});
+
+it('returns 409 when a lifeline is used twice', function () {
+    $responseStart = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), [
+            'mode' => 'country-capitals',
+        ]);
+
+    $response5050 = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::FiftyFifty));
+
+    $response5050second = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::FiftyFifty));
+
+    $responseStart->assertCreated();
+    $response5050->assertOk();
+    $response5050second->assertStatus(409)
+        ->assertJsonPath('error', 'lifeline_already_used')
+        ->assertJsonStructure([
+            'error',
+            'message',
+        ]);
+});
+
+it('returns 409 when using a lifeline after the deadline', function () {
+    $this->freezeTime();
+
+    $responseStart = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), [
+            'mode' => 'country-capitals',
+        ]);
+
+    $this->travel(17)->seconds();
+
+    $response10 = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::ExtraTime));
+
+    $responseStart->assertCreated();
+    $response10->assertStatus(409)
+        ->assertJsonPath('error', 'question_expired')
+        ->assertJsonStructure([
+            'error',
+            'message',
+        ]);
+});
+
+it('returns 409 when using a lifeline without a started quiz', function () {
+    $responseSkip = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::Skip));
+
+    $responseSkip->assertStatus(409)
+        ->assertJsonPath('error', 'no_active_quiz')
+        ->assertJsonStructure([
+            'error',
+            'message',
+        ]);
+});
+
+it('returns 404 for an unknown lifeline', function () {
+    $response = $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', 'abc'));
+
+    $response->assertNotFound()
+        ->assertExactJson(['message' => 'Not found.']);
+});
