@@ -11,6 +11,7 @@ Route::prefix('v1')
     ->name('api.v1.')
     ->group(function () {
         Route::post('/tokens', [TokenController::class, 'store'])
+            ->middleware('throttle:api-tokens')
             ->name('tokens.store');
 
         Route::get('/countries/{country}', [CountryController::class, 'show'])
@@ -30,7 +31,7 @@ Route::prefix('v1')
             Route::get('/me', [UserController::class, 'me'])
                 ->name('user.me');
 
-            Route::prefix('quiz')->name('quiz.')->group(function () {
+            Route::prefix('quiz')->name('quiz.')->middleware('throttle:quiz')->group(function () {
                 Route::post('/', [QuizController::class, 'store'])
                     ->name('store');
 
