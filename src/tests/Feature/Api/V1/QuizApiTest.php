@@ -498,3 +498,54 @@ it('returns 404 for an unknown lifeline', function () {
     $response->assertNotFound()
         ->assertExactJson(['message' => 'Not found.']);
 });
+
+it('returns 409 on start while another quiz request holds the lock', function () {
+    // Simulate a concurrent request that is still being processed
+    $lock = Cache::lock("quiz:lock:user:{$this->user->id}", 10);
+    $lock->get();
+
+    $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), ['mode' => 'country-capitals'])
+        ->assertStatus(409)
+        ->assertJsonPath('message', 'Another quiz request is in progress.');
+
+    $lock->release();
+
+    $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), ['mode' => 'country-capitals'])
+        ->assertCreated();
+});
+
+it('returns 409 during a quiz while another request holds the lock', function (string $routeName, array $params, array $body) {
+    // Start a quiz first so answer/lifeline have something to act on
+    $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), ['mode' => 'country-capitals'])
+        ->assertCreated();
+
+    // Simulate a concurrent request that is still being processed
+    $lock = Cache::lock("quiz:lock:user:{$this->user->id}", 10);
+    $lock->get();
+
+    $this->withToken($this->token)
+        ->postJson(route($routeName, $params), $body)
+        ->assertStatus(409)
+        ->assertJsonPath('message', 'Another quiz request is in progress.');
+
+    $lock->release();
+})->with([
+    'answer' => ['api.v1.quiz.answer', [], ['option_id' => null]],
+    'lifeline' => ['api.v1.quiz.lifeline', ['lifeline' => 'extra-time'], []],
+]);
+
+it('releases the quiz lock when a lifeline fails', function () {
+    // No quiz -> LifelineUnavailable is thrown inside the lock
+    $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.lifeline', Lifeline::Skip))
+        ->assertStatus(409)
+        ->assertJsonPath('error', 'no_active_quiz');
+
+    // The lock must be free again, otherwise this would be 409 too
+    $this->withToken($this->token)
+        ->postJson(route('api.v1.quiz.store'), ['mode' => 'country-capitals'])
+        ->assertCreated();
+});
