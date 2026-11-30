@@ -26,4 +26,21 @@ class SubmitAnswerRequest extends FormRequest
             'option_id' => ['present', 'nullable', 'integer'],
         ];
     }
+
+    /**
+     * Body parameter docs for Scribe.
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'option_id' => [
+                'description' => 'ID of the chosen option, taken from `question.options[].id` '
+                    .'(or `next_question.options[].id` after the previous answer). '
+                    .'Send `null` when the timer runs out; before the deadline it counts as a wrong answer.',
+                'example' => 42,
+            ],
+        ];
+    }
 }

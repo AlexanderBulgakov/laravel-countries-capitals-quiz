@@ -28,4 +28,28 @@ class StoreTokenRequest extends FormRequest
             'device_name' => ['required', 'string', 'max:255'],
         ];
     }
+
+    /**
+     * Body parameter docs for Scribe.
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'email' => [
+                'description' => 'Email the user registered with.',
+                'example' => 'test@example.com',
+            ],
+            'password' => [
+                'description' => 'Account password.',
+                'example' => 'secret-password',
+            ],
+            'device_name' => [
+                'description' => 'A label for the token, e.g. the device it is used on. '
+                    .'Helps the user tell their tokens apart.',
+                'example' => 'iPhone 15',
+            ],
+        ];
+    }
 }

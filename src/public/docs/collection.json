@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Countries & Capitals Quiz API",
-        "_postman_id": "9e665223-6cb5-48e3-84bc-6a6df319de71",
+        "_postman_id": "28398373-88af-4ed6-ad13-2efcfb730a0f",
         "description": "REST API for a country & capital guessing game: quiz with lifelines, global leaderboard, country catalogue with live capital weather.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -41,7 +41,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"email\":\"gbailey@example.net\",\"password\":\"+-0pBNvYgxwmi\\\/#iw\",\"device_name\":\"u\"}"
+                            "raw": "{\"email\":\"test@example.com\",\"password\":\"secret-password\",\"device_name\":\"iPhone 15\"}"
                         },
                         "description": "Exchanges email and password for a personal access token. The plain-text\ntoken is returned only once \u2014 store it on the client.",
                         "auth": {
@@ -177,7 +177,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "116"
+                                    "value": "119"
                                 },
                                 {
                                     "key": "access-control-allow-origin",
@@ -233,7 +233,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "115"
+                                    "value": "118"
                                 },
                                 {
                                     "key": "access-control-allow-origin",
@@ -295,7 +295,7 @@
                                 },
                                 {
                                     "key": "x-ratelimit-remaining",
-                                    "value": "114"
+                                    "value": "117"
                                 },
                                 {
                                     "key": "access-control-allow-origin",
@@ -336,7 +336,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"mode\":\"capital-countries\"}"
+                            "raw": "{\"mode\":\"country-capitals\"}"
                         },
                         "description": "Starts a new quiz for the authenticated user. If the\nuser already has a quiz in progress, the request is\nrejected with an error and the message \"A quiz is already in progress.\"\nAn expired quiz with unanswered questions does not\nprevent the user from starting a new quiz."
                     },
@@ -409,7 +409,7 @@
                         ],
                         "body": {
                             "mode": "raw",
-                            "raw": "{\"option_id\":16}"
+                            "raw": "{\"option_id\":42}"
                         },
                         "description": "Submits an answer to the current question. If no quiz\nis currently in progress, the request returns an\nerror with the message \"No quiz in progress.\"\n\nSend `option_id: null` when the timer runs out on the\nclient. Sent before the deadline, it counts as a wrong answer.\n\nAn incorrect answer or an answer submitted after the deadline\nends the quiz attempt. Any answer submitted after the deadline\nis treated as a timeout, even if the selected option is correct.\n\nThe response contains either `next_question` (if the quiz\ncontinues) or `finished: true` together with `outcome` (if the attempt has ended)."
                     },

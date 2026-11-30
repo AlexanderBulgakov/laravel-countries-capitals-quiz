@@ -35,9 +35,9 @@ endpoints:
       email:
         custom: []
         name: email
-        description: 'Must be a valid email address. Must not be greater than 255 characters.'
+        description: 'Email the user registered with. Must be a valid email address. Must not be greater than 255 characters.'
         required: true
-        example: gbailey@example.net
+        example: test@example.com
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -46,9 +46,9 @@ endpoints:
       password:
         custom: []
         name: password
-        description: 'Must not be greater than 255 characters.'
+        description: 'Account password. Must not be greater than 255 characters.'
         required: true
-        example: '+-0pBNvYgxwmi/#iw'
+        example: secret-password
         type: string
         enumValues: []
         exampleWasSpecified: false
@@ -57,18 +57,18 @@ endpoints:
       device_name:
         custom: []
         name: device_name
-        description: 'Must not be greater than 255 characters.'
+        description: 'A label for the token, e.g. the device it is used on. Helps the user tell their tokens apart. Must not be greater than 255 characters.'
         required: true
-        example: u
+        example: 'iPhone 15'
         type: string
         enumValues: []
         exampleWasSpecified: false
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      email: gbailey@example.net
-      password: '+-0pBNvYgxwmi/#iw'
-      device_name: u
+      email: test@example.com
+      password: secret-password
+      device_name: 'iPhone 15'
     fileParameters: []
     responses: []
     responseFields: []

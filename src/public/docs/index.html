@@ -182,9 +182,9 @@ token is returned only once — store it on the client.</p>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"email\": \"gbailey@example.net\",
-    \"password\": \"+-0pBNvYgxwmi\\/#iw\",
-    \"device_name\": \"u\"
+    \"email\": \"test@example.com\",
+    \"password\": \"secret-password\",
+    \"device_name\": \"iPhone 15\"
 }"
 </code></pre></div>
 
@@ -200,9 +200,9 @@ const headers = {
 };
 
 let body = {
-    "email": "gbailey@example.net",
-    "password": "+-0pBNvYgxwmi\/#iw",
-    "device_name": "u"
+    "email": "test@example.com",
+    "password": "secret-password",
+    "device_name": "iPhone 15"
 };
 
 fetch(url, {
@@ -294,10 +294,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="email"                data-endpoint="POSTapi-v1-tokens"
-               value="gbailey@example.net"
+               value="test@example.com"
                data-component="body">
     <br>
-<p>Must be a valid email address. Must not be greater than 255 characters. Example: <code>gbailey@example.net</code></p>
+<p>Email the user registered with. Must be a valid email address. Must not be greater than 255 characters. Example: <code>test@example.com</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
@@ -306,10 +306,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="password"                data-endpoint="POSTapi-v1-tokens"
-               value="+-0pBNvYgxwmi/#iw"
+               value="secret-password"
                data-component="body">
     <br>
-<p>Must not be greater than 255 characters. Example: <code>+-0pBNvYgxwmi/#iw</code></p>
+<p>Account password. Must not be greater than 255 characters. Example: <code>secret-password</code></p>
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>device_name</code></b>&nbsp;&nbsp;
@@ -318,10 +318,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="device_name"                data-endpoint="POSTapi-v1-tokens"
-               value="u"
+               value="iPhone 15"
                data-component="body">
     <br>
-<p>Must not be greater than 255 characters. Example: <code>u</code></p>
+<p>A label for the token, e.g. the device it is used on. Helps the user tell their tokens apart. Must not be greater than 255 characters. Example: <code>iPhone 15</code></p>
         </div>
         </form>
 
@@ -646,7 +646,7 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 120
-x-ratelimit-remaining: 116
+x-ratelimit-remaining: 119
 access-control-allow-origin: *
  </code></pre></details>         <pre>
 
@@ -830,7 +830,7 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 120
-x-ratelimit-remaining: 115
+x-ratelimit-remaining: 118
 access-control-allow-origin: *
  </code></pre></details>         <pre>
 
@@ -1306,7 +1306,7 @@ fetch(url, {
             <pre><code class="language-http">cache-control: no-cache, private
 content-type: application/json
 x-ratelimit-limit: 120
-x-ratelimit-remaining: 114
+x-ratelimit-remaining: 117
 access-control-allow-origin: *
  </code></pre></details>         <pre>
 
@@ -1455,7 +1455,7 @@ prevent the user from starting a new quiz.</p>
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"mode\": \"capital-countries\"
+    \"mode\": \"country-capitals\"
 }"
 </code></pre></div>
 
@@ -1472,7 +1472,7 @@ const headers = {
 };
 
 let body = {
-    "mode": "capital-countries"
+    "mode": "country-capitals"
 };
 
 fetch(url, {
@@ -1576,10 +1576,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="mode"                data-endpoint="POSTapi-v1-quiz"
-               value="capital-countries"
+               value="country-capitals"
                data-component="body">
     <br>
-<p>Example: <code>capital-countries</code></p>
+<p>Quiz mode: <code>country-capitals</code> — guess the capital of a country, <code>capital-countries</code> — guess the country by its capital. Example: <code>country-capitals</code></p>
 Must be one of:
 <ul style="list-style-type: square;"><li><code>country-capitals</code></li> <li><code>capital-countries</code></li></ul>
         </div>
@@ -1761,7 +1761,7 @@ continues) or <code>finished: true</code> together with <code>outcome</code> (if
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"option_id\": 16
+    \"option_id\": 42
 }"
 </code></pre></div>
 
@@ -1778,7 +1778,7 @@ const headers = {
 };
 
 let body = {
-    "option_id": 16
+    "option_id": 42
 };
 
 fetch(url, {
@@ -1882,10 +1882,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="option_id"                data-endpoint="POSTapi-v1-quiz-answer"
-               value="16"
+               value="42"
                data-component="body">
     <br>
-<p>Example: <code>16</code></p>
+<p>ID of the chosen option, taken from <code>question.options[].id</code> (or <code>next_question.options[].id</code> after the previous answer). Send <code>null</code> when the timer runs out; before the deadline it counts as a wrong answer. Example: <code>42</code></p>
         </div>
         </form>
 

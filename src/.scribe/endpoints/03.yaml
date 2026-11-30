@@ -51,9 +51,9 @@ endpoints:
       mode:
         custom: []
         name: mode
-        description: ''
+        description: 'Quiz mode: `country-capitals` — guess the capital of a country, `capital-countries` — guess the country by its capital.'
         required: true
-        example: capital-countries
+        example: country-capitals
         type: string
         enumValues:
           - country-capitals
@@ -62,7 +62,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanBodyParameters:
-      mode: capital-countries
+      mode: country-capitals
     fileParameters: []
     responses: []
     responseFields: []
@@ -183,16 +183,16 @@ endpoints:
       option_id:
         custom: []
         name: option_id
-        description: ''
+        description: 'ID of the chosen option, taken from `question.options[].id` (or `next_question.options[].id` after the previous answer). Send `null` when the timer runs out; before the deadline it counts as a wrong answer.'
         required: false
-        example: 16
+        example: 42
         type: integer
         enumValues: []
         exampleWasSpecified: false
         nullable: true
         deprecated: false
     cleanBodyParameters:
-      option_id: 16
+      option_id: 42
     fileParameters: []
     responses: []
     responseFields: []

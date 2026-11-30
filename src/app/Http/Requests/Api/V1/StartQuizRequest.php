@@ -28,4 +28,20 @@ class StartQuizRequest extends FormRequest
             'mode' => ['required', Rule::enum(QuizMode::class)],
         ];
     }
+
+    /**
+     * Body parameter docs for Scribe.
+     *
+     * @return array<string, array{description: string, example: mixed}>
+     */
+    public function bodyParameters(): array
+    {
+        return [
+            'mode' => [
+                'description' => 'Quiz mode: `country-capitals` — guess the capital of a country, '
+                    .'`capital-countries` — guess the country by its capital.',
+                'example' => 'country-capitals',
+            ],
+        ];
+    }
 }

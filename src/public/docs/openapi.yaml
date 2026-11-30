@@ -47,16 +47,16 @@ paths:
               properties:
                 email:
                   type: string
-                  description: 'Must be a valid email address. Must not be greater than 255 characters.'
-                  example: gbailey@example.net
+                  description: 'Email the user registered with. Must be a valid email address. Must not be greater than 255 characters.'
+                  example: test@example.com
                 password:
                   type: string
-                  description: 'Must not be greater than 255 characters.'
-                  example: '+-0pBNvYgxwmi/#iw'
+                  description: 'Account password. Must not be greater than 255 characters.'
+                  example: secret-password
                 device_name:
                   type: string
-                  description: 'Must not be greater than 255 characters.'
-                  example: u
+                  description: 'A label for the token, e.g. the device it is used on. Helps the user tell their tokens apart. Must not be greater than 255 characters.'
+                  example: 'iPhone 15'
               required:
                 - email
                 - password
@@ -1020,8 +1020,8 @@ paths:
               properties:
                 mode:
                   type: string
-                  description: ''
-                  example: capital-countries
+                  description: 'Quiz mode: `country-capitals` — guess the capital of a country, `capital-countries` — guess the country by its capital.'
+                  example: country-capitals
                   enum:
                     - country-capitals
                     - capital-countries
@@ -1065,8 +1065,8 @@ paths:
               properties:
                 option_id:
                   type: integer
-                  description: ''
-                  example: 16
+                  description: 'ID of the chosen option, taken from `question.options[].id` (or `next_question.options[].id` after the previous answer). Send `null` when the timer runs out; before the deadline it counts as a wrong answer.'
+                  example: 42
                   nullable: true
   '/api/v1/quiz/lifelines/{lifeline}':
     post:
