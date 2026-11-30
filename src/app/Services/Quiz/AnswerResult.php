@@ -5,7 +5,7 @@ namespace App\Services\Quiz;
 use App\Enums\QuizOutcome;
 
 /**
- * Result of submitting one answer (or a timeout, see GuestQuizSession).
+ * Result of submitting one answer (or a timeout, see QuizSession).
  *
  * $outcome and $nextQuestion are mutually exclusive, driven by $finished:
  * still going → $nextQuestion is set, $outcome is null; the attempt just

@@ -5,16 +5,16 @@ namespace App\Http\Controllers;
 use App\Enums\Lifeline;
 use App\Enums\QuizMode;
 use App\Enums\QuizOutcome;
-use App\Events\QuizAttemptFinished;
-use App\Models\Country;
 use App\Services\Quiz\AnswerResult;
-use App\Services\Quiz\GeneratedQuestion;
-use App\Services\Quiz\GuestQuizSession;
+use App\Services\Quiz\QuestionPresenter;
+use App\Services\Quiz\QuizSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class QuizController extends Controller
 {
+    public function __construct(private QuestionPresenter $presenter) {}
+
     public function landing()
     {
         return view('quiz.landing', [
@@ -22,7 +22,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function start(QuizMode $mode, GuestQuizSession $quizSession)
+    public function start(QuizMode $mode, QuizSession $quizSession)
     {
         $current = $quizSession->current();
         // Checks mode too, not just presence — otherwise switching modes
@@ -31,11 +31,11 @@ class QuizController extends Controller
         $question = $resuming ? $current : $quizSession->start($mode);
 
         return view('quiz.play', [
-            ...$this->present($question),
+            ...$this->presenter->present($question),
             'remainingSeconds' => $quizSession->remainingSeconds(),
-            // Loader compensates for REVEAL_DELAY_SECONDS (see GuestQuizSession)
-            // only on the very first reveal — on resume that delay has already
-            // played out before the page reload.
+            // The loader covers the 1 hidden second included in DURATION_SECONDS
+            // (see QuizSession) — only on the very first reveal; on resume that
+            // second has already played out before the page reload.
             'showLoader' => ! $resuming,
             'score' => $quizSession->score(),
             'questionNumber' => $quizSession->questionNumber(),
@@ -45,7 +45,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function answer(Request $request, GuestQuizSession $quizSession)
+    public function answer(Request $request, QuizSession $quizSession)
     {
         if (! $quizSession->current()) {
             return response()->json(['error' => 'no_active_quiz'], 409);
@@ -59,20 +59,10 @@ class QuizController extends Controller
         return $this->resultResponse($quizSession->submitAnswer($optionId), $quizSession);
     }
 
-    private function resultResponse(AnswerResult $result, GuestQuizSession $quizSession): JsonResponse
+    private function resultResponse(AnswerResult $result, QuizSession $quizSession): JsonResponse
     {
         if ($result->finished && auth()->check()) {
-            $lastResult = $quizSession->lastResult();
-
-            QuizAttemptFinished::dispatch(
-                user: auth()->user(),
-                mode: QuizMode::from($lastResult['mode']),
-                outcome: QuizOutcome::from($lastResult['outcome']),
-                score: $lastResult['score'],
-                money: $lastResult['money'],
-                stoppedAtQuestion: $lastResult['stopped_at_question'],
-                answers: $quizSession->answers()
-            );
+            $quizSession->dispatchFinishedEvent(auth()->user());
         }
 
         return response()->json([
@@ -81,7 +71,7 @@ class QuizController extends Controller
             'score' => $result->score,
             'finished' => $result->finished,
             'outcome' => $result->outcome?->value,
-            'next_question' => $result->nextQuestion ? $this->present($result->nextQuestion) : null,
+            'next_question' => $result->nextQuestion ? $this->presenter->present($result->nextQuestion) : null,
             // null when finished — "time remaining" is meaningless once the
             // game is over. question_number below is NOT nulled the same way —
             // "which question you were on" stays a meaningful fact even after
@@ -91,7 +81,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function results(GuestQuizSession $quizSession)
+    public function results(QuizSession $quizSession)
     {
         $lastResult = $quizSession->lastResult();
 
@@ -111,7 +101,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function lifeline(Lifeline $lifeline, GuestQuizSession $quizSession)
+    public function lifeline(Lifeline $lifeline, QuizSession $quizSession)
     {
         return match ($lifeline) {
             Lifeline::FiftyFifty => response()->json([
@@ -122,24 +112,5 @@ class QuizController extends Controller
             ]),
             Lifeline::Skip => $this->resultResponse($quizSession->skip(), $quizSession),
         };
-    }
-
-    private function present(GeneratedQuestion $question): array
-    {
-        $countries = Country::query()
-            ->with('capitals')
-            ->whereIn('id', $question->optionCountryIds)
-            ->get()
-            ->keyBy('id');
-
-        $target = $countries[$question->targetCountryId];
-
-        return [
-            'prompt' => $question->mode->promptLabel($target),
-            'options' => collect($question->optionCountryIds)->map(fn ($id) => [
-                'id' => $id,
-                'label' => $question->mode->optionLabel($countries[$id]),
-            ]),
-        ];
     }
 }

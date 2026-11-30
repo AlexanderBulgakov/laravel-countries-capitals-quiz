@@ -1,0 +1,444 @@
+name: Quiz
+description: |-
+
+  A quiz is 10 questions in a row. Each question has a 16-second timer;
+  a wrong answer or a timeout ends the attempt immediately. Each lifeline
+  can be used once per attempt. Completed attempts (all 10 questions)
+  count towards the leaderboard.
+
+  Only one request per user is processed at a time: a concurrent
+  request to start, answer or use a lifeline gets `409` with
+  "Another quiz request is in progress."
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/quiz
+    metadata:
+      custom: []
+      groupName: Quiz
+      groupDescription: |-
+
+        A quiz is 10 questions in a row. Each question has a 16-second timer;
+        a wrong answer or a timeout ends the attempt immediately. Each lifeline
+        can be used once per attempt. Completed attempts (all 10 questions)
+        count towards the leaderboard.
+
+        Only one request per user is processed at a time: a concurrent
+        request to start, answer or use a lifeline gets `409` with
+        "Another quiz request is in progress."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Start a new quiz'
+      description: |-
+        Starts a new quiz for the authenticated user. If the
+        user already has a quiz in progress, the request is
+        rejected with an error and the message "A quiz is already in progress."
+        An expired quiz with unanswered questions does not
+        prevent the user from starting a new quiz.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      mode:
+        custom: []
+        name: mode
+        description: 'Quiz mode: `country-capitals` — guess the capital of a country, `capital-countries` — guess the country by its capital.'
+        required: true
+        example: country-capitals
+        type: string
+        enumValues:
+          - country-capitals
+          - capital-countries
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters:
+      mode: country-capitals
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: |-
+          {
+              "question": {
+                  "prompt": "Taiwan",
+                  "options": [
+                      {
+                          "id": 120,
+                          "label": "Kuwait City"
+                      },
+                      {
+                          "id": 214,
+                          "label": "Sri Jayawardenepura Kotte"
+                      },
+                      {
+                          "id": 222,
+                          "label": "Taipei"
+                      },
+                      {
+                          "id": 152,
+                          "label": "Naypyidaw"
+                      }
+                  ]
+              },
+              "question_number": 1,
+              "total_questions": 10,
+              "score": 0,
+              "remaining_seconds": 16,
+              "used_lifelines": [],
+              "hidden_option_ids": []
+          }
+        headers: []
+        description: 'Quiz started'
+      -
+        custom: []
+        status: 409
+        content: '{"message": "A quiz is already in progress."}'
+        headers: []
+        description: 'Quiz in progress'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/quiz
+    metadata:
+      custom: []
+      groupName: Quiz
+      groupDescription: |-
+
+        A quiz is 10 questions in a row. Each question has a 16-second timer;
+        a wrong answer or a timeout ends the attempt immediately. Each lifeline
+        can be used once per attempt. Completed attempts (all 10 questions)
+        count towards the leaderboard.
+
+        Only one request per user is processed at a time: a concurrent
+        request to start, answer or use a lifeline gets `409` with
+        "Another quiz request is in progress."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get the current quiz state'
+      description: |-
+        Returns the current question, score, timer and used lifelines
+        of the authenticated user's active quiz. If no quiz is currently in
+        progress, the request returns an error with the message "No quiz in progress."
+
+        If the time for the current question has run out,
+        the question is still returned with
+        `remaining_seconds: 0` — submit an answer to record the
+        timeout.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+              "question": {
+                  "prompt": "Taiwan",
+                  "options": [
+                      {
+                          "id": 120,
+                          "label": "Kuwait City"
+                      },
+                      {
+                          "id": 214,
+                          "label": "Sri Jayawardenepura Kotte"
+                      },
+                      {
+                          "id": 222,
+                          "label": "Taipei"
+                      },
+                      {
+                          "id": 152,
+                          "label": "Naypyidaw"
+                      }
+                  ]
+              },
+              "question_number": 1,
+              "total_questions": 10,
+              "score": 0,
+              "remaining_seconds": 16,
+              "used_lifelines": [],
+              "hidden_option_ids": []
+          }
+        headers: []
+        description: 'Quiz in progress'
+      -
+        custom: []
+        status: 404
+        content: '{"message": "No quiz in progress."}'
+        headers: []
+        description: 'No quiz'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: api/v1/quiz/answer
+    metadata:
+      custom: []
+      groupName: Quiz
+      groupDescription: |-
+
+        A quiz is 10 questions in a row. Each question has a 16-second timer;
+        a wrong answer or a timeout ends the attempt immediately. Each lifeline
+        can be used once per attempt. Completed attempts (all 10 questions)
+        count towards the leaderboard.
+
+        Only one request per user is processed at a time: a concurrent
+        request to start, answer or use a lifeline gets `409` with
+        "Another quiz request is in progress."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Submit quiz answer'
+      description: |-
+        Submits an answer to the current question. If no quiz
+        is currently in progress, the request returns an
+        error with the message "No quiz in progress."
+
+        Send `option_id: null` when the timer runs out on the
+        client. Sent before the deadline, it counts as a wrong answer.
+
+        An incorrect answer or an answer submitted after the deadline
+        ends the quiz attempt. Any answer submitted after the deadline
+        is treated as a timeout, even if the selected option is correct.
+
+        The response contains either `next_question` (if the quiz
+        continues) or `finished: true` together with `outcome` (if the attempt has ended).
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      option_id:
+        custom: []
+        name: option_id
+        description: 'ID of the chosen option, taken from `question.options[].id` (or `next_question.options[].id` after the previous answer). Send `null` when the timer runs out; before the deadline it counts as a wrong answer.'
+        required: false
+        example: 42
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: true
+        deprecated: false
+    cleanBodyParameters:
+      option_id: 42
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+              "correct": true,
+              "correct_country_id": 155,
+              "score": 1,
+              "finished": false,
+              "outcome": null,
+              "next_question": {
+                  "prompt": "Jordan",
+                  "options": [
+                      {
+                          "id": 2,
+                          "label": "Kabul"
+                      },
+                      {
+                          "id": 115,
+                          "label": "Amman"
+                      },
+                      {
+                          "id": 169,
+                          "label": "Muscat"
+                      },
+                      {
+                          "id": 105,
+                          "label": "Tehran"
+                      }
+                  ]
+              },
+              "remaining_seconds": 16,
+              "question_number": 2
+          }
+        headers: []
+        description: 'Correct answer'
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+              "correct": false,
+              "correct_country_id": 19,
+              "score": 0,
+              "finished": true,
+              "outcome": "failed",
+              "next_question": null,
+              "remaining_seconds": null,
+              "question_number": 1
+          }
+        headers: []
+        description: 'Attempt ended'
+      -
+        custom: []
+        status: 409
+        content: '{"message": "No quiz in progress."}'
+        headers: []
+        description: 'No quiz'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/v1/quiz/lifelines/{lifeline}'
+    metadata:
+      custom: []
+      groupName: Quiz
+      groupDescription: |-
+
+        A quiz is 10 questions in a row. Each question has a 16-second timer;
+        a wrong answer or a timeout ends the attempt immediately. Each lifeline
+        can be used once per attempt. Completed attempts (all 10 questions)
+        count towards the leaderboard.
+
+        Only one request per user is processed at a time: a concurrent
+        request to start, answer or use a lifeline gets `409` with
+        "Another quiz request is in progress."
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Use a lifeline'
+      description: |-
+        Uses one lifeline. Available lifelines:
+
+        - `fifty-fifty` — returns `hidden_option_ids`: two wrong options to hide.
+        - `extra-time` — adds 10 seconds to the current question and returns
+          the new `remaining_seconds`.
+        - `skip` — moves to the next question without a point; the response is
+          the same as for an answer. Skipping the last question completes the quiz.
+
+        Errors are returned using machine-readable codes in the `error` field:
+
+        - `no_active_quiz` — No active quiz exists.
+        - `question_expired` — The current question's deadline has expired.
+        - `lifeline_already_used` — The requested lifeline has already been used.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_AUTH_KEY}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      lifeline:
+        custom: []
+        name: lifeline
+        description: 'The lifeline to use.'
+        required: true
+        example: fifty-fifty
+        type: string
+        enumValues:
+          - fifty-fifty
+          - extra-time
+          - skip
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      lifeline: fifty-fifty
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"hidden_option_ids": [45, 68]}'
+        headers: []
+        description: fifty-fifty
+      -
+        custom: []
+        status: 200
+        content: '{"remaining_seconds": 18}'
+        headers: []
+        description: extra-time
+      -
+        custom: []
+        status: 200
+        content: '{"correct":false,"correct_country_id":155,"score":0,"finished":false,"outcome":null,"next_question":{"prompt":"Jordan","options":[{"id":2,"label":"Kabul"},{"id":115,"label":"Amman"},{"id":169,"label":"Muscat"},{"id":105,"label":"Tehran"}]},"remaining_seconds":16,"question_number":2}'
+        headers: []
+        description: skip
+      -
+        custom: []
+        status: 409
+        content: '{"message": "Lifeline unavailable: lifeline_already_used", "error": "lifeline_already_used"}'
+        headers: []
+        description: 'Already used'
+      -
+        custom: []
+        status: 409
+        content: '{"message":"Lifeline unavailable: question_expired", "error": "question_expired"}'
+        headers: []
+        description: 'Question expired'
+      -
+        custom: []
+        status: 409
+        content: '{"message":"Lifeline unavailable: no_active_quiz", "error": "no_active_quiz"}'
+        headers: []
+        description: 'No active quiz'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null

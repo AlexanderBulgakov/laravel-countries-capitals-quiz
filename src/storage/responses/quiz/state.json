@@ -1,0 +1,29 @@
+{
+    "question": {
+        "prompt": "Taiwan",
+        "options": [
+            {
+                "id": 120,
+                "label": "Kuwait City"
+            },
+            {
+                "id": 214,
+                "label": "Sri Jayawardenepura Kotte"
+            },
+            {
+                "id": 222,
+                "label": "Taipei"
+            },
+            {
+                "id": 152,
+                "label": "Naypyidaw"
+            }
+        ]
+    },
+    "question_number": 1,
+    "total_questions": 10,
+    "score": 0,
+    "remaining_seconds": 16,
+    "used_lifelines": [],
+    "hidden_option_ids": []
+}

@@ -4,7 +4,7 @@ use App\Enums\QuizMode;
 use App\Enums\QuizOutcome;
 use App\Models\Capital;
 use App\Models\Country;
-use App\Services\Quiz\GuestQuizSession;
+use App\Services\Quiz\QuizSession;
 
 it('completes the attempt after answering all questions correctly', function () {
     Country::factory()
@@ -12,7 +12,7 @@ it('completes the attempt after answering all questions correctly', function () 
         ->has(Capital::factory())
         ->create(['region' => 'Europe']);
 
-    $quizSession = app(GuestQuizSession::class);
+    $quizSession = app(QuizSession::class);
     $quizSession->start(QuizMode::CountryToCapital);
 
     $totalQuestions = session('quiz.total_questions');

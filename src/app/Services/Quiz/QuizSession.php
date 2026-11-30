@@ -6,13 +6,16 @@ use App\Enums\Difficulty;
 use App\Enums\Lifeline;
 use App\Enums\QuizMode;
 use App\Enums\QuizOutcome;
+use App\Events\QuizAttemptFinished;
 use App\Exceptions\LifelineUnavailable;
+use App\Models\User;
+use App\Services\Quiz\State\QuizStateStore;
 
 /**
- * Tracks an in-progress quiz attempt via the session. Despite the name,
- * this will keep being used once logged-in users exist too.
+ * Tracks an in-progress quiz attempt in a QuizStateStore (session for web, cache for API).
+ * Works for both unauthenticated and authenticated users.
  */
-class GuestQuizSession
+class QuizSession
 {
     public const TOTAL_QUESTIONS = 10;
 
@@ -26,13 +29,13 @@ class GuestQuizSession
     // Added to the current question's deadline; question_started_at never moves.
     public const EXTRA_TIME_SECONDS = 10;
 
-    public function __construct(private QuestionGenerator $generator) {}
+    public function __construct(private QuestionGenerator $generator, private QuizStateStore $store) {}
 
     public function start(QuizMode $mode): GeneratedQuestion
     {
         $question = $this->generator->generate($mode, [], Difficulty::forQuestion(1));
 
-        session(['quiz' => [
+        $this->store->put([
             'mode' => $mode->value,
             'total_questions' => self::TOTAL_QUESTIONS,
             'question_number' => 1,
@@ -41,16 +44,16 @@ class GuestQuizSession
             'pending' => $this->freshPending($question),
             'answers' => [],
             'used_lifelines' => [],
-        ]]);
+        ]);
 
         return $question;
     }
 
     public function current(): ?GeneratedQuestion
     {
-        $state = session('quiz');
+        $state = $this->store->get();
 
-        // No 'quiz' key at all → never started a quiz. 'quiz' present but no
+        // No state at all → never started a quiz. State present but no
         // 'pending' → the previous attempt already finished (pending gets
         // cleared on finish, see submitAnswer()) — either way, nothing to resume.
         if (! $state || ! isset($state['pending'])) {
@@ -64,9 +67,16 @@ class GuestQuizSession
         );
     }
 
+    public function isInProgress(): bool
+    {
+        $pending = data_get($this->store->get(), 'pending');
+
+        return $pending !== null && ! $this->isExpired($pending);
+    }
+
     public function submitAnswer(?int $selectedCountryId): AnswerResult
     {
-        $state = session('quiz');
+        $state = $this->store->get();
         $pending = $state['pending'];
 
         $expired = $this->isExpired($pending);
@@ -124,21 +134,21 @@ class GuestQuizSession
 
     private function finishAttempt(array $state, array $pending, QuizOutcome $outcome, bool $correct): AnswerResult
     {
-        session(['quiz' => [
+        $this->store->put([
             ...$state,
             'pending' => null,
             'last_result' => [
                 // Duplicated from $state['mode'] (already preserved by the spread
                 // above) so lastResult() returns one self-contained snapshot for
-                // the results page, instead of the controller having to read
-                // session('quiz.mode') separately.
+                // the results page, instead of the controller having to read the
+                // mode from the state separately.
                 'mode' => $state['mode'],
                 'outcome' => $outcome->value,
                 'score' => $state['score'],
                 'stopped_at_question' => $state['question_number'],
                 'money' => PrizeLadder::moneyFor($state['score']),
             ],
-        ]]);
+        ]);
 
         return new AnswerResult(
             correct: $correct,
@@ -158,13 +168,13 @@ class GuestQuizSession
             Difficulty::forQuestion($state['question_number'] + 1),
         );
 
-        session(['quiz' => [
+        $this->store->put([
             ...$state,
             'question_number' => $state['question_number'] + 1,
             'score' => $score,
             'used_country_ids' => [...$state['used_country_ids'], $nextQuestion->targetCountryId],
             'pending' => $this->freshPending($nextQuestion),
-        ]]);
+        ]);
 
         return new AnswerResult(
             correct: $correct,
@@ -177,22 +187,22 @@ class GuestQuizSession
 
     public function remainingSeconds(): int
     {
-        return max(0, $this->secondsLeft(session('quiz.pending')));
+        return max(0, $this->secondsLeft(data_get($this->store->get(), 'pending')));
     }
 
     public function lastResult(): ?array
     {
-        return session('quiz.last_result');
+        return data_get($this->store->get(), 'last_result');
     }
 
     public function score(): int
     {
-        return session('quiz.score', 0);
+        return data_get($this->store->get(), 'score', 0);
     }
 
     public function questionNumber(): int
     {
-        return session('quiz.question_number', 1);
+        return data_get($this->store->get(), 'question_number', 1);
     }
 
     public function totalQuestions(): int
@@ -202,17 +212,32 @@ class GuestQuizSession
 
     public function answers(): array
     {
-        return session('quiz.answers', []);
+        return data_get($this->store->get(), 'answers', []);
+    }
+
+    public function dispatchFinishedEvent(User $user): void
+    {
+        $lastResult = $this->lastResult();
+
+        QuizAttemptFinished::dispatch(
+            user: $user,
+            mode: QuizMode::from($lastResult['mode']),
+            outcome: QuizOutcome::from($lastResult['outcome']),
+            score: $lastResult['score'],
+            money: $lastResult['money'],
+            stoppedAtQuestion: $lastResult['stopped_at_question'],
+            answers: $this->answers()
+        );
     }
 
     public function hiddenOptionIds(): array
     {
-        return session('quiz.pending.hidden_option_ids', []);
+        return data_get($this->store->get(), 'pending.hidden_option_ids', []);
     }
 
     public function usedLifelines(): array
     {
-        return session('quiz.used_lifelines', []);
+        return data_get($this->store->get(), 'used_lifelines', []);
     }
 
     /**
@@ -231,7 +256,7 @@ class GuestQuizSession
             ->all();
 
         $state['pending']['hidden_option_ids'] = $hiddenIds;
-        session(['quiz' => $state]);
+        $this->store->put($state);
 
         return $hiddenIds;
     }
@@ -243,7 +268,7 @@ class GuestQuizSession
     {
         $state = $this->claimLifeline(Lifeline::ExtraTime);
         $state['pending']['extra_seconds'] = ($state['pending']['extra_seconds'] ?? 0) + self::EXTRA_TIME_SECONDS;
-        session(['quiz' => $state]);
+        $this->store->put($state);
 
         return $this->secondsLeft($state['pending']);
     }
@@ -289,7 +314,7 @@ class GuestQuizSession
      */
     private function claimLifeline(Lifeline $lifeline): array
     {
-        $state = session('quiz');
+        $state = $this->store->get();
 
         if (! $state || ! isset($state['pending'])) {
             throw LifelineUnavailable::noActiveQuiz();

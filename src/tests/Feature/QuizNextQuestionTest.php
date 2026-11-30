@@ -3,7 +3,7 @@
 use App\Enums\QuizMode;
 use App\Models\Capital;
 use App\Models\Country;
-use App\Services\Quiz\GuestQuizSession;
+use App\Services\Quiz\QuizSession;
 
 it('advances to the next question when the answer is correct', function () {
     Country::factory()
@@ -11,7 +11,7 @@ it('advances to the next question when the answer is correct', function () {
         ->has(Capital::factory())
         ->create(['region' => 'Europe']);
 
-    $quizSession = app(GuestQuizSession::class);
+    $quizSession = app(QuizSession::class);
     $quizSession->start(QuizMode::CountryToCapital);
 
     $pending = session('quiz.pending');

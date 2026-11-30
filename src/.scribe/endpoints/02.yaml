@@ -1,0 +1,57 @@
+name: Leaderboard
+description: |-
+
+  Global ranking of players by completed quizzes.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/leaderboard
+    metadata:
+      custom: []
+      groupName: Leaderboard
+      groupDescription: |-
+
+        Global ranking of players by completed quizzes.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get leaderboard rankings'
+      description: |-
+        Returns users ranked in the top 100 places by the number
+        of completed quizzes. Users with the same count share
+        a rank, so the list may contain more than 100 entries.
+
+        If the request has a valid token, `me` contains the current
+        user's position — even if they are already in the list.
+        `me` is `null` without a token or when the user has no completed
+        quizzes yet.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[{"user":{"id":2,"name":"test"},"completed_count":6,"rank":1},{"user":{"id":1,"name":"Admin"},"completed_count":3,"rank":2},{"user":{"id":4,"name":"test3"},"completed_count":2,"rank":3},{"user":{"id":3,"name":"test2"},"completed_count":1,"rank":4}],"me":null}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '120'
+          x-ratelimit-remaining: '117'
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
