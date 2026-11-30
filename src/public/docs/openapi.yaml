@@ -131,13 +131,13 @@ paths:
                         lat: 34.52
                         lng: 69.18
                         weather:
-                          temperature_c: 3.3
-                          wind_speed_kmh: 6.9
+                          temperature_c: 3
+                          wind_speed_kmh: 6.6
                           condition:
                             code: 1
                             label: 'Mainly clear'
                           is_day: false
-                          observed_at: '2026-11-30T01:00:00+00:00'
+                          observed_at: '2026-11-30T02:00:00+00:00'
                           is_stale: false
                 properties:
                   data:
@@ -201,13 +201,13 @@ paths:
                             lat: 34.52
                             lng: 69.18
                             weather:
-                              temperature_c: 3.3
-                              wind_speed_kmh: 6.9
+                              temperature_c: 3
+                              wind_speed_kmh: 6.6
                               condition:
                                 code: 1
                                 label: 'Mainly clear'
                               is_day: false
-                              observed_at: '2026-11-30T01:00:00+00:00'
+                              observed_at: '2026-11-30T02:00:00+00:00'
                               is_stale: false
                         items:
                           type: object
@@ -225,11 +225,11 @@ paths:
                               type: object
                               properties:
                                 temperature_c:
-                                  type: number
-                                  example: 3.3
+                                  type: integer
+                                  example: 3
                                 wind_speed_kmh:
                                   type: number
-                                  example: 6.9
+                                  example: 6.6
                                 condition:
                                   type: object
                                   properties:
@@ -244,7 +244,7 @@ paths:
                                   example: false
                                 observed_at:
                                   type: string
-                                  example: '2026-11-30T01:00:00+00:00'
+                                  example: '2026-11-30T02:00:00+00:00'
                                 is_stale:
                                   type: boolean
                                   example: false
@@ -264,8 +264,130 @@ paths:
     get:
       summary: 'List countries'
       operationId: listCountries
-      description: "Returns a paginated collection of available countries, displaying 21 countries per page.\nSupports filtering by the following criteria: Region, Subregion, Language,\nSovereign status, Population, Area, Density, and Memberships.\nSorted by common name."
-      parameters: []
+      description: "Returns a paginated collection of available countries, displaying 21 countries per page.\nSupports filtering by the following criteria: Region, Subregion, Language,\nSovereign status, Population, Area, Density, and Memberships.\nSorted by common name. Invalid filter values are ignored rather than\nrejected. Countries with no data for a filtered field (e.g. unknown\npopulation) are excluded when that filter is used."
+      parameters:
+        -
+          in: query
+          name: region
+          description: 'Filter by region (exact match): `Africa`, `Americas`, `Antarctic`, `Asia`, `Europe`, `Oceania`.'
+          example: Europe
+          required: false
+          schema:
+            type: string
+            description: 'Filter by region (exact match): `Africa`, `Americas`, `Antarctic`, `Asia`, `Europe`, `Oceania`.'
+            example: Europe
+        -
+          in: query
+          name: subregion
+          description: 'Filter by subregion (exact match).'
+          example: null
+          required: false
+          schema:
+            type: string
+            description: 'Filter by subregion (exact match).'
+            example: null
+        -
+          in: query
+          name: population_min
+          description: 'Minimum population.'
+          example: null
+          required: false
+          schema:
+            type: integer
+            description: 'Minimum population.'
+            example: null
+        -
+          in: query
+          name: population_max
+          description: 'Maximum population.'
+          example: null
+          required: false
+          schema:
+            type: integer
+            description: 'Maximum population.'
+            example: null
+        -
+          in: query
+          name: area_min
+          description: 'Minimum area in km².'
+          example: null
+          required: false
+          schema:
+            type: number
+            description: 'Minimum area in km².'
+            example: null
+        -
+          in: query
+          name: area_max
+          description: 'Maximum area in km².'
+          example: null
+          required: false
+          schema:
+            type: number
+            description: 'Maximum area in km².'
+            example: null
+        -
+          in: query
+          name: density_min
+          description: 'Minimum population density, people per km².'
+          example: null
+          required: false
+          schema:
+            type: number
+            description: 'Minimum population density, people per km².'
+            example: null
+        -
+          in: query
+          name: density_max
+          description: 'Maximum population density, people per km².'
+          example: null
+          required: false
+          schema:
+            type: number
+            description: 'Maximum population density, people per km².'
+            example: null
+        -
+          in: query
+          name: sovereign
+          description: 'Filter by sovereign (1 — sovereign countries only, 0 — non-sovereign territories only, omitted — all countries).'
+          example: null
+          required: false
+          schema:
+            type: integer
+            description: 'Filter by sovereign (1 — sovereign countries only, 0 — non-sovereign territories only, omitted — all countries).'
+            example: null
+        -
+          in: query
+          name: language
+          description: 'Filter by language (ISO 639-3 language code).'
+          example: eng
+          required: false
+          schema:
+            type: string
+            description: 'Filter by language (ISO 639-3 language code).'
+            example: eng
+        -
+          in: query
+          name: memberships
+          description: 'Filter by memberships; a country must be a member of all of them. One of: `african_union`, `arab_league`, `asean`, `brics`, `commonwealth`, `eu`, `eurozone`, `g20`, `g7`, `nato`, `oecd`, `opec`, `schengen`, `un`.'
+          example: null
+          required: false
+          schema:
+            type: array
+            description: 'Filter by memberships; a country must be a member of all of them. One of: `african_union`, `arab_league`, `asean`, `brics`, `commonwealth`, `eu`, `eurozone`, `g20`, `g7`, `nato`, `oecd`, `opec`, `schengen`, `un`.'
+            example: null
+            items:
+              type: string
+        -
+          in: query
+          name: page
+          description: 'Page number.'
+          example: null
+          required: false
+          schema:
+            type: integer
+            description: 'Page number.'
+            example: null
       responses:
         200:
           description: ''
@@ -276,202 +398,77 @@ paths:
                 example:
                   data:
                     -
-                      id: 1
-                      cca3: ''
-                      name: Abkhazia
-                      region: Asia
-                      subregion: 'Western Asia'
-                      flag_url: ''
-                      capitals:
-                        - Sukhumi
-                    -
-                      id: 2
-                      cca3: AFG
-                      name: Afghanistan
-                      region: Asia
-                      subregion: 'Southern Asia'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/af.svg'
-                      capitals:
-                        - Kabul
-                    -
-                      id: 3
-                      cca3: ALB
-                      name: Albania
-                      region: Europe
-                      subregion: 'Southeast Europe'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/al.svg'
-                      capitals:
-                        - Tirana
-                    -
-                      id: 4
-                      cca3: DZA
-                      name: Algeria
-                      region: Africa
-                      subregion: 'Northern Africa'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/dz.svg'
-                      capitals:
-                        - Algiers
-                    -
-                      id: 5
-                      cca3: ASM
-                      name: 'American Samoa'
-                      region: Oceania
-                      subregion: Polynesia
-                      flag_url: 'https://flags.restcountries.com/v5/svg/as.svg'
-                      capitals:
-                        - 'Pago Pago'
-                    -
-                      id: 6
-                      cca3: AND
-                      name: Andorra
+                      id: 86
+                      cca3: GIB
+                      name: Gibraltar
                       region: Europe
                       subregion: 'Southern Europe'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/ad.svg'
+                      flag_url: 'https://flags.restcountries.com/v5/svg/gi.svg'
                       capitals:
-                        - 'Andorra la Vella'
+                        - Gibraltar
                     -
-                      id: 7
-                      cca3: AGO
-                      name: Angola
-                      region: Africa
-                      subregion: 'Middle Africa'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/ao.svg'
-                      capitals:
-                        - Luanda
-                    -
-                      id: 8
-                      cca3: AIA
-                      name: Anguilla
-                      region: Americas
-                      subregion: Caribbean
-                      flag_url: 'https://flags.restcountries.com/v5/svg/ai.svg'
-                      capitals:
-                        - 'The Valley'
-                    -
-                      id: 302
-                      cca3: ATA
-                      name: Antarctica
-                      region: Antarctic
-                      subregion: null
-                      flag_url: 'https://flags.restcountries.com/v5/svg/aq.svg'
-                      capitals: []
-                    -
-                      id: 10
-                      cca3: ATG
-                      name: 'Antigua and Barbuda'
-                      region: Americas
-                      subregion: Caribbean
-                      flag_url: 'https://flags.restcountries.com/v5/svg/ag.svg'
-                      capitals:
-                        - "Saint John's"
-                    -
-                      id: 11
-                      cca3: ARG
-                      name: Argentina
-                      region: Americas
-                      subregion: 'South America'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/ar.svg'
-                      capitals:
-                        - 'Buenos Aires'
-                    -
-                      id: 12
-                      cca3: ARM
-                      name: Armenia
-                      region: Asia
-                      subregion: 'Western Asia'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/am.svg'
-                      capitals:
-                        - Yerevan
-                    -
-                      id: 13
-                      cca3: ABW
-                      name: Aruba
-                      region: Americas
-                      subregion: Caribbean
-                      flag_url: 'https://flags.restcountries.com/v5/svg/aw.svg'
-                      capitals:
-                        - Oranjestad
-                    -
-                      id: 14
-                      cca3: AUS
-                      name: Australia
-                      region: Oceania
-                      subregion: 'Australia and New Zealand'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/au.svg'
-                      capitals:
-                        - Canberra
-                    -
-                      id: 15
-                      cca3: AUT
-                      name: Austria
+                      id: 93
+                      cca3: GGY
+                      name: Guernsey
                       region: Europe
-                      subregion: 'Central Europe'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/at.svg'
+                      subregion: 'Northern Europe'
+                      flag_url: 'https://flags.restcountries.com/v5/svg/gg.svg'
                       capitals:
-                        - Vienna
+                        - 'St. Peter Port'
                     -
-                      id: 16
-                      cca3: AZE
-                      name: Azerbaijan
-                      region: Asia
-                      subregion: 'Western Asia'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/az.svg'
-                      capitals:
-                        - Baku
-                    -
-                      id: 17
-                      cca3: BHS
-                      name: Bahamas
-                      region: Americas
-                      subregion: Caribbean
-                      flag_url: 'https://flags.restcountries.com/v5/svg/bs.svg'
-                      capitals:
-                        - Nassau
-                    -
-                      id: 18
-                      cca3: BHR
-                      name: Bahrain
-                      region: Asia
-                      subregion: 'Western Asia'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/bh.svg'
-                      capitals:
-                        - Manama
-                    -
-                      id: 19
-                      cca3: BGD
-                      name: Bangladesh
-                      region: Asia
-                      subregion: 'Southern Asia'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/bd.svg'
-                      capitals:
-                        - Dhaka
-                    -
-                      id: 20
-                      cca3: BRB
-                      name: Barbados
-                      region: Americas
-                      subregion: Caribbean
-                      flag_url: 'https://flags.restcountries.com/v5/svg/bb.svg'
-                      capitals:
-                        - Bridgetown
-                    -
-                      id: 21
-                      cca3: BLR
-                      name: Belarus
+                      id: 107
+                      cca3: IRL
+                      name: Ireland
                       region: Europe
-                      subregion: 'Eastern Europe'
-                      flag_url: 'https://flags.restcountries.com/v5/svg/by.svg'
+                      subregion: 'Northern Europe'
+                      flag_url: 'https://flags.restcountries.com/v5/svg/ie.svg'
                       capitals:
-                        - Minsk
+                        - Dublin
+                    -
+                      id: 108
+                      cca3: IMN
+                      name: 'Isle of Man'
+                      region: Europe
+                      subregion: 'Northern Europe'
+                      flag_url: 'https://flags.restcountries.com/v5/svg/im.svg'
+                      capitals:
+                        - Douglas
+                    -
+                      id: 114
+                      cca3: JEY
+                      name: Jersey
+                      region: Europe
+                      subregion: 'Northern Europe'
+                      flag_url: 'https://flags.restcountries.com/v5/svg/je.svg'
+                      capitals:
+                        - 'Saint Helier'
+                    -
+                      id: 137
+                      cca3: MLT
+                      name: Malta
+                      region: Europe
+                      subregion: 'Southern Europe'
+                      flag_url: 'https://flags.restcountries.com/v5/svg/mt.svg'
+                      capitals:
+                        - Valletta
+                    -
+                      id: 239
+                      cca3: GBR
+                      name: 'United Kingdom'
+                      region: Europe
+                      subregion: 'Northern Europe'
+                      flag_url: 'https://flags.restcountries.com/v5/svg/gb.svg'
+                      capitals:
+                        - London
                   links:
-                    first: 'http://localhost/api/v1/countries?page=1'
-                    last: 'http://localhost/api/v1/countries?page=13'
+                    first: 'http://localhost/api/v1/countries?region=Europe&language=eng&page=1'
+                    last: 'http://localhost/api/v1/countries?region=Europe&language=eng&page=1'
                     prev: null
-                    next: 'http://localhost/api/v1/countries?page=2'
+                    next: null
                   meta:
                     current_page: 1
                     from: 1
-                    last_page: 13
+                    last_page: 1
                     links:
                       -
                         url: null
@@ -479,296 +476,111 @@ paths:
                         page: null
                         active: false
                       -
-                        url: 'http://localhost/api/v1/countries?page=1'
+                        url: 'http://localhost/api/v1/countries?region=Europe&language=eng&page=1'
                         label: '1'
                         page: 1
                         active: true
                       -
-                        url: 'http://localhost/api/v1/countries?page=2'
-                        label: '2'
-                        page: 2
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=3'
-                        label: '3'
-                        page: 3
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=4'
-                        label: '4'
-                        page: 4
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=5'
-                        label: '5'
-                        page: 5
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=6'
-                        label: '6'
-                        page: 6
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=7'
-                        label: '7'
-                        page: 7
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=8'
-                        label: '8'
-                        page: 8
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=9'
-                        label: '9'
-                        page: 9
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=10'
-                        label: '10'
-                        page: 10
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=11'
-                        label: '11'
-                        page: 11
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=12'
-                        label: '12'
-                        page: 12
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=13'
-                        label: '13'
-                        page: 13
-                        active: false
-                      -
-                        url: 'http://localhost/api/v1/countries?page=2'
+                        url: null
                         label: 'Next &raquo;'
-                        page: 2
+                        page: null
                         active: false
                     path: 'http://localhost/api/v1/countries'
                     per_page: 21
-                    to: 21
-                    total: 254
+                    to: 7
+                    total: 7
                 properties:
                   data:
                     type: array
                     example:
                       -
-                        id: 1
-                        cca3: ''
-                        name: Abkhazia
-                        region: Asia
-                        subregion: 'Western Asia'
-                        flag_url: ''
-                        capitals:
-                          - Sukhumi
-                      -
-                        id: 2
-                        cca3: AFG
-                        name: Afghanistan
-                        region: Asia
-                        subregion: 'Southern Asia'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/af.svg'
-                        capitals:
-                          - Kabul
-                      -
-                        id: 3
-                        cca3: ALB
-                        name: Albania
-                        region: Europe
-                        subregion: 'Southeast Europe'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/al.svg'
-                        capitals:
-                          - Tirana
-                      -
-                        id: 4
-                        cca3: DZA
-                        name: Algeria
-                        region: Africa
-                        subregion: 'Northern Africa'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/dz.svg'
-                        capitals:
-                          - Algiers
-                      -
-                        id: 5
-                        cca3: ASM
-                        name: 'American Samoa'
-                        region: Oceania
-                        subregion: Polynesia
-                        flag_url: 'https://flags.restcountries.com/v5/svg/as.svg'
-                        capitals:
-                          - 'Pago Pago'
-                      -
-                        id: 6
-                        cca3: AND
-                        name: Andorra
+                        id: 86
+                        cca3: GIB
+                        name: Gibraltar
                         region: Europe
                         subregion: 'Southern Europe'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/ad.svg'
+                        flag_url: 'https://flags.restcountries.com/v5/svg/gi.svg'
                         capitals:
-                          - 'Andorra la Vella'
+                          - Gibraltar
                       -
-                        id: 7
-                        cca3: AGO
-                        name: Angola
-                        region: Africa
-                        subregion: 'Middle Africa'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/ao.svg'
-                        capitals:
-                          - Luanda
-                      -
-                        id: 8
-                        cca3: AIA
-                        name: Anguilla
-                        region: Americas
-                        subregion: Caribbean
-                        flag_url: 'https://flags.restcountries.com/v5/svg/ai.svg'
-                        capitals:
-                          - 'The Valley'
-                      -
-                        id: 302
-                        cca3: ATA
-                        name: Antarctica
-                        region: Antarctic
-                        subregion: null
-                        flag_url: 'https://flags.restcountries.com/v5/svg/aq.svg'
-                        capitals: []
-                      -
-                        id: 10
-                        cca3: ATG
-                        name: 'Antigua and Barbuda'
-                        region: Americas
-                        subregion: Caribbean
-                        flag_url: 'https://flags.restcountries.com/v5/svg/ag.svg'
-                        capitals:
-                          - "Saint John's"
-                      -
-                        id: 11
-                        cca3: ARG
-                        name: Argentina
-                        region: Americas
-                        subregion: 'South America'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/ar.svg'
-                        capitals:
-                          - 'Buenos Aires'
-                      -
-                        id: 12
-                        cca3: ARM
-                        name: Armenia
-                        region: Asia
-                        subregion: 'Western Asia'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/am.svg'
-                        capitals:
-                          - Yerevan
-                      -
-                        id: 13
-                        cca3: ABW
-                        name: Aruba
-                        region: Americas
-                        subregion: Caribbean
-                        flag_url: 'https://flags.restcountries.com/v5/svg/aw.svg'
-                        capitals:
-                          - Oranjestad
-                      -
-                        id: 14
-                        cca3: AUS
-                        name: Australia
-                        region: Oceania
-                        subregion: 'Australia and New Zealand'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/au.svg'
-                        capitals:
-                          - Canberra
-                      -
-                        id: 15
-                        cca3: AUT
-                        name: Austria
+                        id: 93
+                        cca3: GGY
+                        name: Guernsey
                         region: Europe
-                        subregion: 'Central Europe'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/at.svg'
+                        subregion: 'Northern Europe'
+                        flag_url: 'https://flags.restcountries.com/v5/svg/gg.svg'
                         capitals:
-                          - Vienna
+                          - 'St. Peter Port'
                       -
-                        id: 16
-                        cca3: AZE
-                        name: Azerbaijan
-                        region: Asia
-                        subregion: 'Western Asia'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/az.svg'
-                        capitals:
-                          - Baku
-                      -
-                        id: 17
-                        cca3: BHS
-                        name: Bahamas
-                        region: Americas
-                        subregion: Caribbean
-                        flag_url: 'https://flags.restcountries.com/v5/svg/bs.svg'
-                        capitals:
-                          - Nassau
-                      -
-                        id: 18
-                        cca3: BHR
-                        name: Bahrain
-                        region: Asia
-                        subregion: 'Western Asia'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/bh.svg'
-                        capitals:
-                          - Manama
-                      -
-                        id: 19
-                        cca3: BGD
-                        name: Bangladesh
-                        region: Asia
-                        subregion: 'Southern Asia'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/bd.svg'
-                        capitals:
-                          - Dhaka
-                      -
-                        id: 20
-                        cca3: BRB
-                        name: Barbados
-                        region: Americas
-                        subregion: Caribbean
-                        flag_url: 'https://flags.restcountries.com/v5/svg/bb.svg'
-                        capitals:
-                          - Bridgetown
-                      -
-                        id: 21
-                        cca3: BLR
-                        name: Belarus
+                        id: 107
+                        cca3: IRL
+                        name: Ireland
                         region: Europe
-                        subregion: 'Eastern Europe'
-                        flag_url: 'https://flags.restcountries.com/v5/svg/by.svg'
+                        subregion: 'Northern Europe'
+                        flag_url: 'https://flags.restcountries.com/v5/svg/ie.svg'
                         capitals:
-                          - Minsk
+                          - Dublin
+                      -
+                        id: 108
+                        cca3: IMN
+                        name: 'Isle of Man'
+                        region: Europe
+                        subregion: 'Northern Europe'
+                        flag_url: 'https://flags.restcountries.com/v5/svg/im.svg'
+                        capitals:
+                          - Douglas
+                      -
+                        id: 114
+                        cca3: JEY
+                        name: Jersey
+                        region: Europe
+                        subregion: 'Northern Europe'
+                        flag_url: 'https://flags.restcountries.com/v5/svg/je.svg'
+                        capitals:
+                          - 'Saint Helier'
+                      -
+                        id: 137
+                        cca3: MLT
+                        name: Malta
+                        region: Europe
+                        subregion: 'Southern Europe'
+                        flag_url: 'https://flags.restcountries.com/v5/svg/mt.svg'
+                        capitals:
+                          - Valletta
+                      -
+                        id: 239
+                        cca3: GBR
+                        name: 'United Kingdom'
+                        region: Europe
+                        subregion: 'Northern Europe'
+                        flag_url: 'https://flags.restcountries.com/v5/svg/gb.svg'
+                        capitals:
+                          - London
                     items:
                       type: object
                       properties:
                         id:
                           type: integer
-                          example: 1
+                          example: 86
                         cca3:
                           type: string
-                          example: ''
+                          example: GIB
                         name:
                           type: string
-                          example: Abkhazia
+                          example: Gibraltar
                         region:
                           type: string
-                          example: Asia
+                          example: Europe
                         subregion:
                           type: string
-                          example: 'Western Asia'
+                          example: 'Southern Europe'
                         flag_url:
                           type: string
-                          example: ''
+                          example: 'https://flags.restcountries.com/v5/svg/gi.svg'
                         capitals:
                           type: array
                           example:
-                            - Sukhumi
+                            - Gibraltar
                           items:
                             type: string
                   links:
@@ -776,17 +588,18 @@ paths:
                     properties:
                       first:
                         type: string
-                        example: 'http://localhost/api/v1/countries?page=1'
+                        example: 'http://localhost/api/v1/countries?region=Europe&language=eng&page=1'
                       last:
                         type: string
-                        example: 'http://localhost/api/v1/countries?page=13'
+                        example: 'http://localhost/api/v1/countries?region=Europe&language=eng&page=1'
                       prev:
                         type: string
                         example: null
                         nullable: true
                       next:
                         type: string
-                        example: 'http://localhost/api/v1/countries?page=2'
+                        example: null
+                        nullable: true
                   meta:
                     type: object
                     properties:
@@ -798,7 +611,7 @@ paths:
                         example: 1
                       last_page:
                         type: integer
-                        example: 13
+                        example: 1
                       links:
                         type: array
                         example:
@@ -808,74 +621,14 @@ paths:
                             page: null
                             active: false
                           -
-                            url: 'http://localhost/api/v1/countries?page=1'
+                            url: 'http://localhost/api/v1/countries?region=Europe&language=eng&page=1'
                             label: '1'
                             page: 1
                             active: true
                           -
-                            url: 'http://localhost/api/v1/countries?page=2'
-                            label: '2'
-                            page: 2
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=3'
-                            label: '3'
-                            page: 3
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=4'
-                            label: '4'
-                            page: 4
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=5'
-                            label: '5'
-                            page: 5
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=6'
-                            label: '6'
-                            page: 6
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=7'
-                            label: '7'
-                            page: 7
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=8'
-                            label: '8'
-                            page: 8
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=9'
-                            label: '9'
-                            page: 9
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=10'
-                            label: '10'
-                            page: 10
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=11'
-                            label: '11'
-                            page: 11
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=12'
-                            label: '12'
-                            page: 12
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=13'
-                            label: '13'
-                            page: 13
-                            active: false
-                          -
-                            url: 'http://localhost/api/v1/countries?page=2'
+                            url: null
                             label: 'Next &raquo;'
-                            page: 2
+                            page: null
                             active: false
                         items:
                           type: object
@@ -902,10 +655,10 @@ paths:
                         example: 21
                       to:
                         type: integer
-                        example: 21
+                        example: 7
                       total:
                         type: integer
-                        example: 254
+                        example: 7
       tags:
         - Countries
       security: []

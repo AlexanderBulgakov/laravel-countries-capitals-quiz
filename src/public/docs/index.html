@@ -678,14 +678,14 @@ access-control-allow-origin: *
                 &quot;lat&quot;: 34.52,
                 &quot;lng&quot;: 69.18,
                 &quot;weather&quot;: {
-                    &quot;temperature_c&quot;: 3.3,
-                    &quot;wind_speed_kmh&quot;: 6.9,
+                    &quot;temperature_c&quot;: 3,
+                    &quot;wind_speed_kmh&quot;: 6.6,
                     &quot;condition&quot;: {
                         &quot;code&quot;: 1,
                         &quot;label&quot;: &quot;Mainly clear&quot;
                     },
                     &quot;is_day&quot;: false,
-                    &quot;observed_at&quot;: &quot;2026-11-30T01:00:00+00:00&quot;,
+                    &quot;observed_at&quot;: &quot;2026-11-30T02:00:00+00:00&quot;,
                     &quot;is_stale&quot;: false
                 }
             }
@@ -788,7 +788,9 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <p>Returns a paginated collection of available countries, displaying 21 countries per page.
 Supports filtering by the following criteria: Region, Subregion, Language,
 Sovereign status, Population, Area, Density, and Memberships.
-Sorted by common name.</p>
+Sorted by common name. Invalid filter values are ignored rather than
+rejected. Countries with no data for a filtered field (e.g. unknown
+population) are excluded when that filter is used.</p>
 
 <span id="example-requests-GETapi-v1-countries">
 <blockquote>Example request:</blockquote>
@@ -796,7 +798,7 @@ Sorted by common name.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost/api/v1/countries" \
+    --get "http://localhost/api/v1/countries?region=Europe&amp;language=eng" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
@@ -805,6 +807,13 @@ Sorted by common name.</p>
     <pre><code class="language-javascript">const url = new URL(
     "http://localhost/api/v1/countries"
 );
+
+const params = {
+    "region": "Europe",
+    "language": "eng",
+};
+Object.keys(params)
+    .forEach(key =&gt; url.searchParams.append(key, params[key]));
 
 const headers = {
     "Content-Type": "application/json",
@@ -837,245 +846,93 @@ access-control-allow-origin: *
 <code class="language-json" style="max-height: 300px;">{
     &quot;data&quot;: [
         {
-            &quot;id&quot;: 1,
-            &quot;cca3&quot;: &quot;&quot;,
-            &quot;name&quot;: &quot;Abkhazia&quot;,
-            &quot;region&quot;: &quot;Asia&quot;,
-            &quot;subregion&quot;: &quot;Western Asia&quot;,
-            &quot;flag_url&quot;: &quot;&quot;,
-            &quot;capitals&quot;: [
-                &quot;Sukhumi&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 2,
-            &quot;cca3&quot;: &quot;AFG&quot;,
-            &quot;name&quot;: &quot;Afghanistan&quot;,
-            &quot;region&quot;: &quot;Asia&quot;,
-            &quot;subregion&quot;: &quot;Southern Asia&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/af.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Kabul&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 3,
-            &quot;cca3&quot;: &quot;ALB&quot;,
-            &quot;name&quot;: &quot;Albania&quot;,
-            &quot;region&quot;: &quot;Europe&quot;,
-            &quot;subregion&quot;: &quot;Southeast Europe&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/al.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Tirana&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 4,
-            &quot;cca3&quot;: &quot;DZA&quot;,
-            &quot;name&quot;: &quot;Algeria&quot;,
-            &quot;region&quot;: &quot;Africa&quot;,
-            &quot;subregion&quot;: &quot;Northern Africa&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/dz.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Algiers&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 5,
-            &quot;cca3&quot;: &quot;ASM&quot;,
-            &quot;name&quot;: &quot;American Samoa&quot;,
-            &quot;region&quot;: &quot;Oceania&quot;,
-            &quot;subregion&quot;: &quot;Polynesia&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/as.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Pago Pago&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 6,
-            &quot;cca3&quot;: &quot;AND&quot;,
-            &quot;name&quot;: &quot;Andorra&quot;,
+            &quot;id&quot;: 86,
+            &quot;cca3&quot;: &quot;GIB&quot;,
+            &quot;name&quot;: &quot;Gibraltar&quot;,
             &quot;region&quot;: &quot;Europe&quot;,
             &quot;subregion&quot;: &quot;Southern Europe&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ad.svg&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/gi.svg&quot;,
             &quot;capitals&quot;: [
-                &quot;Andorra la Vella&quot;
+                &quot;Gibraltar&quot;
             ]
         },
         {
-            &quot;id&quot;: 7,
-            &quot;cca3&quot;: &quot;AGO&quot;,
-            &quot;name&quot;: &quot;Angola&quot;,
-            &quot;region&quot;: &quot;Africa&quot;,
-            &quot;subregion&quot;: &quot;Middle Africa&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ao.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Luanda&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 8,
-            &quot;cca3&quot;: &quot;AIA&quot;,
-            &quot;name&quot;: &quot;Anguilla&quot;,
-            &quot;region&quot;: &quot;Americas&quot;,
-            &quot;subregion&quot;: &quot;Caribbean&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ai.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;The Valley&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 302,
-            &quot;cca3&quot;: &quot;ATA&quot;,
-            &quot;name&quot;: &quot;Antarctica&quot;,
-            &quot;region&quot;: &quot;Antarctic&quot;,
-            &quot;subregion&quot;: null,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/aq.svg&quot;,
-            &quot;capitals&quot;: []
-        },
-        {
-            &quot;id&quot;: 10,
-            &quot;cca3&quot;: &quot;ATG&quot;,
-            &quot;name&quot;: &quot;Antigua and Barbuda&quot;,
-            &quot;region&quot;: &quot;Americas&quot;,
-            &quot;subregion&quot;: &quot;Caribbean&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ag.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Saint John&#039;s&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 11,
-            &quot;cca3&quot;: &quot;ARG&quot;,
-            &quot;name&quot;: &quot;Argentina&quot;,
-            &quot;region&quot;: &quot;Americas&quot;,
-            &quot;subregion&quot;: &quot;South America&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ar.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Buenos Aires&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 12,
-            &quot;cca3&quot;: &quot;ARM&quot;,
-            &quot;name&quot;: &quot;Armenia&quot;,
-            &quot;region&quot;: &quot;Asia&quot;,
-            &quot;subregion&quot;: &quot;Western Asia&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/am.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Yerevan&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 13,
-            &quot;cca3&quot;: &quot;ABW&quot;,
-            &quot;name&quot;: &quot;Aruba&quot;,
-            &quot;region&quot;: &quot;Americas&quot;,
-            &quot;subregion&quot;: &quot;Caribbean&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/aw.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Oranjestad&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 14,
-            &quot;cca3&quot;: &quot;AUS&quot;,
-            &quot;name&quot;: &quot;Australia&quot;,
-            &quot;region&quot;: &quot;Oceania&quot;,
-            &quot;subregion&quot;: &quot;Australia and New Zealand&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/au.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Canberra&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 15,
-            &quot;cca3&quot;: &quot;AUT&quot;,
-            &quot;name&quot;: &quot;Austria&quot;,
+            &quot;id&quot;: 93,
+            &quot;cca3&quot;: &quot;GGY&quot;,
+            &quot;name&quot;: &quot;Guernsey&quot;,
             &quot;region&quot;: &quot;Europe&quot;,
-            &quot;subregion&quot;: &quot;Central Europe&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/at.svg&quot;,
+            &quot;subregion&quot;: &quot;Northern Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/gg.svg&quot;,
             &quot;capitals&quot;: [
-                &quot;Vienna&quot;
+                &quot;St. Peter Port&quot;
             ]
         },
         {
-            &quot;id&quot;: 16,
-            &quot;cca3&quot;: &quot;AZE&quot;,
-            &quot;name&quot;: &quot;Azerbaijan&quot;,
-            &quot;region&quot;: &quot;Asia&quot;,
-            &quot;subregion&quot;: &quot;Western Asia&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/az.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Baku&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 17,
-            &quot;cca3&quot;: &quot;BHS&quot;,
-            &quot;name&quot;: &quot;Bahamas&quot;,
-            &quot;region&quot;: &quot;Americas&quot;,
-            &quot;subregion&quot;: &quot;Caribbean&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/bs.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Nassau&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 18,
-            &quot;cca3&quot;: &quot;BHR&quot;,
-            &quot;name&quot;: &quot;Bahrain&quot;,
-            &quot;region&quot;: &quot;Asia&quot;,
-            &quot;subregion&quot;: &quot;Western Asia&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/bh.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Manama&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 19,
-            &quot;cca3&quot;: &quot;BGD&quot;,
-            &quot;name&quot;: &quot;Bangladesh&quot;,
-            &quot;region&quot;: &quot;Asia&quot;,
-            &quot;subregion&quot;: &quot;Southern Asia&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/bd.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Dhaka&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 20,
-            &quot;cca3&quot;: &quot;BRB&quot;,
-            &quot;name&quot;: &quot;Barbados&quot;,
-            &quot;region&quot;: &quot;Americas&quot;,
-            &quot;subregion&quot;: &quot;Caribbean&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/bb.svg&quot;,
-            &quot;capitals&quot;: [
-                &quot;Bridgetown&quot;
-            ]
-        },
-        {
-            &quot;id&quot;: 21,
-            &quot;cca3&quot;: &quot;BLR&quot;,
-            &quot;name&quot;: &quot;Belarus&quot;,
+            &quot;id&quot;: 107,
+            &quot;cca3&quot;: &quot;IRL&quot;,
+            &quot;name&quot;: &quot;Ireland&quot;,
             &quot;region&quot;: &quot;Europe&quot;,
-            &quot;subregion&quot;: &quot;Eastern Europe&quot;,
-            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/by.svg&quot;,
+            &quot;subregion&quot;: &quot;Northern Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ie.svg&quot;,
             &quot;capitals&quot;: [
-                &quot;Minsk&quot;
+                &quot;Dublin&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 108,
+            &quot;cca3&quot;: &quot;IMN&quot;,
+            &quot;name&quot;: &quot;Isle of Man&quot;,
+            &quot;region&quot;: &quot;Europe&quot;,
+            &quot;subregion&quot;: &quot;Northern Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/im.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Douglas&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 114,
+            &quot;cca3&quot;: &quot;JEY&quot;,
+            &quot;name&quot;: &quot;Jersey&quot;,
+            &quot;region&quot;: &quot;Europe&quot;,
+            &quot;subregion&quot;: &quot;Northern Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/je.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Saint Helier&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 137,
+            &quot;cca3&quot;: &quot;MLT&quot;,
+            &quot;name&quot;: &quot;Malta&quot;,
+            &quot;region&quot;: &quot;Europe&quot;,
+            &quot;subregion&quot;: &quot;Southern Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/mt.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Valletta&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 239,
+            &quot;cca3&quot;: &quot;GBR&quot;,
+            &quot;name&quot;: &quot;United Kingdom&quot;,
+            &quot;region&quot;: &quot;Europe&quot;,
+            &quot;subregion&quot;: &quot;Northern Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/gb.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;London&quot;
             ]
         }
     ],
     &quot;links&quot;: {
-        &quot;first&quot;: &quot;http://localhost/api/v1/countries?page=1&quot;,
-        &quot;last&quot;: &quot;http://localhost/api/v1/countries?page=13&quot;,
+        &quot;first&quot;: &quot;http://localhost/api/v1/countries?region=Europe&amp;language=eng&amp;page=1&quot;,
+        &quot;last&quot;: &quot;http://localhost/api/v1/countries?region=Europe&amp;language=eng&amp;page=1&quot;,
         &quot;prev&quot;: null,
-        &quot;next&quot;: &quot;http://localhost/api/v1/countries?page=2&quot;
+        &quot;next&quot;: null
     },
     &quot;meta&quot;: {
         &quot;current_page&quot;: 1,
         &quot;from&quot;: 1,
-        &quot;last_page&quot;: 13,
+        &quot;last_page&quot;: 1,
         &quot;links&quot;: [
             {
                 &quot;url&quot;: null,
@@ -1084,94 +941,22 @@ access-control-allow-origin: *
                 &quot;active&quot;: false
             },
             {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=1&quot;,
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?region=Europe&amp;language=eng&amp;page=1&quot;,
                 &quot;label&quot;: &quot;1&quot;,
                 &quot;page&quot;: 1,
                 &quot;active&quot;: true
             },
             {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=2&quot;,
-                &quot;label&quot;: &quot;2&quot;,
-                &quot;page&quot;: 2,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=3&quot;,
-                &quot;label&quot;: &quot;3&quot;,
-                &quot;page&quot;: 3,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=4&quot;,
-                &quot;label&quot;: &quot;4&quot;,
-                &quot;page&quot;: 4,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=5&quot;,
-                &quot;label&quot;: &quot;5&quot;,
-                &quot;page&quot;: 5,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=6&quot;,
-                &quot;label&quot;: &quot;6&quot;,
-                &quot;page&quot;: 6,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=7&quot;,
-                &quot;label&quot;: &quot;7&quot;,
-                &quot;page&quot;: 7,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=8&quot;,
-                &quot;label&quot;: &quot;8&quot;,
-                &quot;page&quot;: 8,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=9&quot;,
-                &quot;label&quot;: &quot;9&quot;,
-                &quot;page&quot;: 9,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=10&quot;,
-                &quot;label&quot;: &quot;10&quot;,
-                &quot;page&quot;: 10,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=11&quot;,
-                &quot;label&quot;: &quot;11&quot;,
-                &quot;page&quot;: 11,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=12&quot;,
-                &quot;label&quot;: &quot;12&quot;,
-                &quot;page&quot;: 12,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=13&quot;,
-                &quot;label&quot;: &quot;13&quot;,
-                &quot;page&quot;: 13,
-                &quot;active&quot;: false
-            },
-            {
-                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=2&quot;,
+                &quot;url&quot;: null,
                 &quot;label&quot;: &quot;Next &amp;raquo;&quot;,
-                &quot;page&quot;: 2,
+                &quot;page&quot;: null,
                 &quot;active&quot;: false
             }
         ],
         &quot;path&quot;: &quot;http://localhost/api/v1/countries&quot;,
         &quot;per_page&quot;: 21,
-        &quot;to&quot;: 21,
-        &quot;total&quot;: 254
+        &quot;to&quot;: 7,
+        &quot;total&quot;: 7
     }
 }</code>
  </pre>
@@ -1247,7 +1032,154 @@ You can check the Dev Tools console for debugging information.</code></pre>
     <br>
 <p>Example: <code>application/json</code></p>
             </div>
-                        </form>
+                            <h4 class="fancy-heading-panel"><b>Query Parameters</b></h4>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>region</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="region"                data-endpoint="GETapi-v1-countries"
+               value="Europe"
+               data-component="query">
+    <br>
+<p>Filter by region (exact match): <code>Africa</code>, <code>Americas</code>, <code>Antarctic</code>, <code>Asia</code>, <code>Europe</code>, <code>Oceania</code>. Example: <code>Europe</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>subregion</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="subregion"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Filter by subregion (exact match).</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>population_min</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="population_min"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Minimum population.</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>population_max</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="population_max"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Maximum population.</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>area_min</code></b>&nbsp;&nbsp;
+<small>number</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="area_min"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Minimum area in km².</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>area_max</code></b>&nbsp;&nbsp;
+<small>number</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="area_max"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Maximum area in km².</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>density_min</code></b>&nbsp;&nbsp;
+<small>number</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="density_min"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Minimum population density, people per km².</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>density_max</code></b>&nbsp;&nbsp;
+<small>number</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="density_max"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Maximum population density, people per km².</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>sovereign</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="sovereign"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Filter by sovereign (1 — sovereign countries only, 0 — non-sovereign territories only, omitted — all countries).</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>language</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="language"                data-endpoint="GETapi-v1-countries"
+               value="eng"
+               data-component="query">
+    <br>
+<p>Filter by language (ISO 639-3 language code). Example: <code>eng</code></p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>memberships</code></b>&nbsp;&nbsp;
+<small>string[]</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="memberships[0]"                data-endpoint="GETapi-v1-countries"
+               data-component="query">
+        <input type="text" style="display: none"
+               name="memberships[1]"                data-endpoint="GETapi-v1-countries"
+               data-component="query">
+    <br>
+<p>Filter by memberships; a country must be a member of all of them. One of: <code>african_union</code>, <code>arab_league</code>, <code>asean</code>, <code>brics</code>, <code>commonwealth</code>, <code>eu</code>, <code>eurozone</code>, <code>g20</code>, <code>g7</code>, <code>nato</code>, <code>oecd</code>, <code>opec</code>, <code>schengen</code>, <code>un</code>.</p>
+            </div>
+                                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>page</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="page"                data-endpoint="GETapi-v1-countries"
+               value=""
+               data-component="query">
+    <br>
+<p>Page number.</p>
+            </div>
+                </form>
 
                 <h1 id="leaderboard">Leaderboard</h1>
 
