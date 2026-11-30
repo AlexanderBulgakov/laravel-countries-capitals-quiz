@@ -10,7 +10,7 @@
     ],
     "info": {
         "name": "Countries & Capitals Quiz API",
-        "_postman_id": "350edab0-5019-4b68-b31d-00952012a1d4",
+        "_postman_id": "136cf0b1-47b2-45c0-a4ac-3c4b054693d4",
         "description": "REST API for a country & capital guessing game: quiz with lifelines, global leaderboard, country catalogue with live capital weather.",
         "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
     },
@@ -185,7 +185,7 @@
                                 }
                             ],
                             "code": 200,
-                            "body": "{\"data\":{\"id\":2,\"cca3\":\"AFG\",\"name\":\"Afghanistan\",\"official_name\":\"Islamic Republic of Afghanistan\",\"region\":\"Asia\",\"subregion\":\"Southern Asia\",\"description\":\"Afghanistan is a landlocked country in South and Central Asia, crossed by the Hindu Kush range.\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/af.svg\",\"population\":43844000,\"area_km2\":652230,\"density\":67.22,\"sovereign\":true,\"languages\":[\"Dari\",\"Pashto\",\"Turkmen\"],\"memberships\":[\"un\"],\"capitals\":[{\"name\":\"Kabul\",\"lat\":34.52,\"lng\":69.18,\"weather\":{\"temperature_c\":3,\"wind_speed_kmh\":6.6,\"condition\":{\"code\":1,\"label\":\"Mainly clear\"},\"is_day\":false,\"observed_at\":\"2026-11-30T02:00:00+00:00\",\"is_stale\":false}}]}}",
+                            "body": "{\"data\":{\"id\":2,\"cca3\":\"AFG\",\"name\":\"Afghanistan\",\"official_name\":\"Islamic Republic of Afghanistan\",\"region\":\"Asia\",\"subregion\":\"Southern Asia\",\"description\":\"Afghanistan is a landlocked country in South and Central Asia, crossed by the Hindu Kush range.\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/af.svg\",\"population\":43844000,\"area_km2\":652230,\"density\":67.22,\"sovereign\":true,\"languages\":[\"Dari\",\"Pashto\",\"Turkmen\"],\"memberships\":[\"un\"],\"capitals\":[{\"name\":\"Kabul\",\"lat\":34.52,\"lng\":69.18,\"weather\":{\"temperature_c\":4.2,\"wind_speed_kmh\":7.7,\"condition\":{\"code\":2,\"label\":\"Partly cloudy\"},\"is_day\":true,\"observed_at\":\"2026-11-30T03:00:00+00:00\",\"is_stale\":false}}]}}",
                             "name": ""
                         }
                     ]
@@ -413,7 +413,20 @@
                         },
                         "description": "Starts a new quiz for the authenticated user. If the\nuser already has a quiz in progress, the request is\nrejected with an error and the message \"A quiz is already in progress.\"\nAn expired quiz with unanswered questions does not\nprevent the user from starting a new quiz."
                     },
-                    "response": []
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 201,
+                            "body": "{\n    \"question\": {\n        \"prompt\": \"Taiwan\",\n        \"options\": [\n            {\n                \"id\": 120,\n                \"label\": \"Kuwait City\"\n            },\n            {\n                \"id\": 214,\n                \"label\": \"Sri Jayawardenepura Kotte\"\n            },\n            {\n                \"id\": 222,\n                \"label\": \"Taipei\"\n            },\n            {\n                \"id\": 152,\n                \"label\": \"Naypyidaw\"\n            }\n        ]\n    },\n    \"question_number\": 1,\n    \"total_questions\": 10,\n    \"score\": 0,\n    \"remaining_seconds\": 16,\n    \"used_lifelines\": [],\n    \"hidden_option_ids\": []\n}",
+                            "name": "Quiz started"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\": \"A quiz is already in progress.\"}",
+                            "name": "Quiz in progress"
+                        }
+                    ]
                 },
                 {
                     "name": "Get the current quiz state",
@@ -440,23 +453,16 @@
                     },
                     "response": [
                         {
-                            "header": [
-                                {
-                                    "key": "cache-control",
-                                    "value": "no-cache, private"
-                                },
-                                {
-                                    "key": "content-type",
-                                    "value": "application\/json"
-                                },
-                                {
-                                    "key": "access-control-allow-origin",
-                                    "value": "*"
-                                }
-                            ],
-                            "code": 401,
-                            "body": "{\"message\":\"Unauthenticated.\"}",
-                            "name": ""
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"question\": {\n        \"prompt\": \"Taiwan\",\n        \"options\": [\n            {\n                \"id\": 120,\n                \"label\": \"Kuwait City\"\n            },\n            {\n                \"id\": 214,\n                \"label\": \"Sri Jayawardenepura Kotte\"\n            },\n            {\n                \"id\": 222,\n                \"label\": \"Taipei\"\n            },\n            {\n                \"id\": 152,\n                \"label\": \"Naypyidaw\"\n            }\n        ]\n    },\n    \"question_number\": 1,\n    \"total_questions\": 10,\n    \"score\": 0,\n    \"remaining_seconds\": 16,\n    \"used_lifelines\": [],\n    \"hidden_option_ids\": []\n}",
+                            "name": "Quiz in progress"
+                        },
+                        {
+                            "header": [],
+                            "code": 404,
+                            "body": "{\"message\": \"No quiz in progress.\"}",
+                            "name": "No quiz"
                         }
                     ]
                 },
@@ -486,7 +492,26 @@
                         },
                         "description": "Submits an answer to the current question. If no quiz\nis currently in progress, the request returns an\nerror with the message \"No quiz in progress.\"\n\nSend `option_id: null` when the timer runs out on the\nclient. Sent before the deadline, it counts as a wrong answer.\n\nAn incorrect answer or an answer submitted after the deadline\nends the quiz attempt. Any answer submitted after the deadline\nis treated as a timeout, even if the selected option is correct.\n\nThe response contains either `next_question` (if the quiz\ncontinues) or `finished: true` together with `outcome` (if the attempt has ended)."
                     },
-                    "response": []
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"correct\": true,\n    \"correct_country_id\": 155,\n    \"score\": 1,\n    \"finished\": false,\n    \"outcome\": null,\n    \"next_question\": {\n        \"prompt\": \"Jordan\",\n        \"options\": [\n            {\n                \"id\": 2,\n                \"label\": \"Kabul\"\n            },\n            {\n                \"id\": 115,\n                \"label\": \"Amman\"\n            },\n            {\n                \"id\": 169,\n                \"label\": \"Muscat\"\n            },\n            {\n                \"id\": 105,\n                \"label\": \"Tehran\"\n            }\n        ]\n    },\n    \"remaining_seconds\": 16,\n    \"question_number\": 2\n}",
+                            "name": "Correct answer"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\n    \"correct\": false,\n    \"correct_country_id\": 19,\n    \"score\": 0,\n    \"finished\": true,\n    \"outcome\": \"failed\",\n    \"next_question\": null,\n    \"remaining_seconds\": null,\n    \"question_number\": 1\n}",
+                            "name": "Attempt ended"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\": \"No quiz in progress.\"}",
+                            "name": "No quiz"
+                        }
+                    ]
                 },
                 {
                     "name": "Use a lifeline",
@@ -501,7 +526,7 @@
                                     "id": "lifeline",
                                     "key": "lifeline",
                                     "value": "fifty-fifty",
-                                    "description": "The lifeline."
+                                    "description": "The lifeline to use."
                                 }
                             ]
                         },
@@ -519,7 +544,44 @@
                         "body": null,
                         "description": "Uses one lifeline. Available lifelines:\n\n- `fifty-fifty` \u2014 returns `hidden_option_ids`: two wrong options to hide.\n- `extra-time` \u2014 adds 10 seconds to the current question and returns\n  the new `remaining_seconds`.\n- `skip` \u2014 moves to the next question without a point; the response is\n  the same as for an answer. Skipping the last question completes the quiz.\n\nErrors are returned using machine-readable codes in the `error` field:\n\n- `no_active_quiz` \u2014 No active quiz exists.\n- `question_expired` \u2014 The current question's deadline has expired.\n- `lifeline_already_used` \u2014 The requested lifeline has already been used."
                     },
-                    "response": []
+                    "response": [
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"hidden_option_ids\": [45, 68]}",
+                            "name": "fifty-fifty"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"remaining_seconds\": 18}",
+                            "name": "extra-time"
+                        },
+                        {
+                            "header": [],
+                            "code": 200,
+                            "body": "{\"correct\":false,\"correct_country_id\":155,\"score\":0,\"finished\":false,\"outcome\":null,\"next_question\":{\"prompt\":\"Jordan\",\"options\":[{\"id\":2,\"label\":\"Kabul\"},{\"id\":115,\"label\":\"Amman\"},{\"id\":169,\"label\":\"Muscat\"},{\"id\":105,\"label\":\"Tehran\"}]},\"remaining_seconds\":16,\"question_number\":2}",
+                            "name": "skip"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\": \"Lifeline unavailable: lifeline_already_used\", \"error\": \"lifeline_already_used\"}",
+                            "name": "Already used"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Lifeline unavailable: question_expired\", \"error\": \"question_expired\"}",
+                            "name": "Question expired"
+                        },
+                        {
+                            "header": [],
+                            "code": 409,
+                            "body": "{\"message\":\"Lifeline unavailable: no_active_quiz\", \"error\": \"no_active_quiz\"}",
+                            "name": "No active quiz"
+                        }
+                    ]
                 }
             ]
         }

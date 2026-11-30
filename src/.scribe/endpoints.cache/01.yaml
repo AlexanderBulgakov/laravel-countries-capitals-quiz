@@ -51,7 +51,7 @@ endpoints:
       -
         custom: []
         status: 200
-        content: '{"data":{"id":2,"cca3":"AFG","name":"Afghanistan","official_name":"Islamic Republic of Afghanistan","region":"Asia","subregion":"Southern Asia","description":"Afghanistan is a landlocked country in South and Central Asia, crossed by the Hindu Kush range.","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/af.svg","population":43844000,"area_km2":652230,"density":67.22,"sovereign":true,"languages":["Dari","Pashto","Turkmen"],"memberships":["un"],"capitals":[{"name":"Kabul","lat":34.52,"lng":69.18,"weather":{"temperature_c":3,"wind_speed_kmh":6.6,"condition":{"code":1,"label":"Mainly clear"},"is_day":false,"observed_at":"2026-11-30T02:00:00+00:00","is_stale":false}}]}}'
+        content: '{"data":{"id":2,"cca3":"AFG","name":"Afghanistan","official_name":"Islamic Republic of Afghanistan","region":"Asia","subregion":"Southern Asia","description":"Afghanistan is a landlocked country in South and Central Asia, crossed by the Hindu Kush range.","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/af.svg","population":43844000,"area_km2":652230,"density":67.22,"sovereign":true,"languages":["Dari","Pashto","Turkmen"],"memberships":["un"],"capitals":[{"name":"Kabul","lat":34.52,"lng":69.18,"weather":{"temperature_c":4.2,"wind_speed_kmh":7.7,"condition":{"code":2,"label":"Partly cloudy"},"is_day":true,"observed_at":"2026-11-30T03:00:00+00:00","is_stale":false}}]}}'
         headers:
           cache-control: 'no-cache, private'
           content-type: application/json

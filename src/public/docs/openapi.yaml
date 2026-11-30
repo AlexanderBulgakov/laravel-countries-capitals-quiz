@@ -131,13 +131,13 @@ paths:
                         lat: 34.52
                         lng: 69.18
                         weather:
-                          temperature_c: 3
-                          wind_speed_kmh: 6.6
+                          temperature_c: 4.2
+                          wind_speed_kmh: 7.7
                           condition:
-                            code: 1
-                            label: 'Mainly clear'
-                          is_day: false
-                          observed_at: '2026-11-30T02:00:00+00:00'
+                            code: 2
+                            label: 'Partly cloudy'
+                          is_day: true
+                          observed_at: '2026-11-30T03:00:00+00:00'
                           is_stale: false
                 properties:
                   data:
@@ -201,13 +201,13 @@ paths:
                             lat: 34.52
                             lng: 69.18
                             weather:
-                              temperature_c: 3
-                              wind_speed_kmh: 6.6
+                              temperature_c: 4.2
+                              wind_speed_kmh: 7.7
                               condition:
-                                code: 1
-                                label: 'Mainly clear'
-                              is_day: false
-                              observed_at: '2026-11-30T02:00:00+00:00'
+                                code: 2
+                                label: 'Partly cloudy'
+                              is_day: true
+                              observed_at: '2026-11-30T03:00:00+00:00'
                               is_stale: false
                         items:
                           type: object
@@ -225,26 +225,26 @@ paths:
                               type: object
                               properties:
                                 temperature_c:
-                                  type: integer
-                                  example: 3
+                                  type: number
+                                  example: 4.2
                                 wind_speed_kmh:
                                   type: number
-                                  example: 6.6
+                                  example: 7.7
                                 condition:
                                   type: object
                                   properties:
                                     code:
                                       type: integer
-                                      example: 1
+                                      example: 2
                                     label:
                                       type: string
-                                      example: 'Mainly clear'
+                                      example: 'Partly cloudy'
                                 is_day:
                                   type: boolean
-                                  example: false
+                                  example: true
                                 observed_at:
                                   type: string
-                                  example: '2026-11-30T02:00:00+00:00'
+                                  example: '2026-11-30T03:00:00+00:00'
                                 is_stale:
                                   type: boolean
                                   example: false
@@ -761,7 +761,96 @@ paths:
       operationId: startANewQuiz
       description: "Starts a new quiz for the authenticated user. If the\nuser already has a quiz in progress, the request is\nrejected with an error and the message \"A quiz is already in progress.\"\nAn expired quiz with unanswered questions does not\nprevent the user from starting a new quiz."
       parameters: []
-      responses: {}
+      responses:
+        201:
+          description: 'Quiz started'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  question:
+                    prompt: Taiwan
+                    options:
+                      -
+                        id: 120
+                        label: 'Kuwait City'
+                      -
+                        id: 214
+                        label: 'Sri Jayawardenepura Kotte'
+                      -
+                        id: 222
+                        label: Taipei
+                      -
+                        id: 152
+                        label: Naypyidaw
+                  question_number: 1
+                  total_questions: 10
+                  score: 0
+                  remaining_seconds: 16
+                  used_lifelines: []
+                  hidden_option_ids: []
+                properties:
+                  question:
+                    type: object
+                    properties:
+                      prompt:
+                        type: string
+                        example: Taiwan
+                      options:
+                        type: array
+                        example:
+                          -
+                            id: 120
+                            label: 'Kuwait City'
+                          -
+                            id: 214
+                            label: 'Sri Jayawardenepura Kotte'
+                          -
+                            id: 222
+                            label: Taipei
+                          -
+                            id: 152
+                            label: Naypyidaw
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 120
+                            label:
+                              type: string
+                              example: 'Kuwait City'
+                  question_number:
+                    type: integer
+                    example: 1
+                  total_questions:
+                    type: integer
+                    example: 10
+                  score:
+                    type: integer
+                    example: 0
+                  remaining_seconds:
+                    type: integer
+                    example: 16
+                  used_lifelines:
+                    type: array
+                    example: []
+                  hidden_option_ids:
+                    type: array
+                    example: []
+        409:
+          description: 'Quiz in progress'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'A quiz is already in progress.'
+                properties:
+                  message:
+                    type: string
+                    example: 'A quiz is already in progress.'
       tags:
         - Quiz
       requestBody:
@@ -786,18 +875,95 @@ paths:
       description: "Returns the current question, score, timer and used lifelines\nof the authenticated user's active quiz. If no quiz is currently in\nprogress, the request returns an error with the message \"No quiz in progress.\"\n\nIf the time for the current question has run out,\nthe question is still returned with\n`remaining_seconds: 0` — submit an answer to record the\ntimeout."
       parameters: []
       responses:
-        401:
-          description: ''
+        200:
+          description: 'Quiz in progress'
           content:
             application/json:
               schema:
                 type: object
                 example:
-                  message: Unauthenticated.
+                  question:
+                    prompt: Taiwan
+                    options:
+                      -
+                        id: 120
+                        label: 'Kuwait City'
+                      -
+                        id: 214
+                        label: 'Sri Jayawardenepura Kotte'
+                      -
+                        id: 222
+                        label: Taipei
+                      -
+                        id: 152
+                        label: Naypyidaw
+                  question_number: 1
+                  total_questions: 10
+                  score: 0
+                  remaining_seconds: 16
+                  used_lifelines: []
+                  hidden_option_ids: []
+                properties:
+                  question:
+                    type: object
+                    properties:
+                      prompt:
+                        type: string
+                        example: Taiwan
+                      options:
+                        type: array
+                        example:
+                          -
+                            id: 120
+                            label: 'Kuwait City'
+                          -
+                            id: 214
+                            label: 'Sri Jayawardenepura Kotte'
+                          -
+                            id: 222
+                            label: Taipei
+                          -
+                            id: 152
+                            label: Naypyidaw
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: integer
+                              example: 120
+                            label:
+                              type: string
+                              example: 'Kuwait City'
+                  question_number:
+                    type: integer
+                    example: 1
+                  total_questions:
+                    type: integer
+                    example: 10
+                  score:
+                    type: integer
+                    example: 0
+                  remaining_seconds:
+                    type: integer
+                    example: 16
+                  used_lifelines:
+                    type: array
+                    example: []
+                  hidden_option_ids:
+                    type: array
+                    example: []
+        404:
+          description: 'No quiz'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'No quiz in progress.'
                 properties:
                   message:
                     type: string
-                    example: Unauthenticated.
+                    example: 'No quiz in progress.'
       tags:
         - Quiz
   /api/v1/quiz/answer:
@@ -806,7 +972,143 @@ paths:
       operationId: submitQuizAnswer
       description: "Submits an answer to the current question. If no quiz\nis currently in progress, the request returns an\nerror with the message \"No quiz in progress.\"\n\nSend `option_id: null` when the timer runs out on the\nclient. Sent before the deadline, it counts as a wrong answer.\n\nAn incorrect answer or an answer submitted after the deadline\nends the quiz attempt. Any answer submitted after the deadline\nis treated as a timeout, even if the selected option is correct.\n\nThe response contains either `next_question` (if the quiz\ncontinues) or `finished: true` together with `outcome` (if the attempt has ended)."
       parameters: []
-      responses: {}
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Correct answer'
+                    type: object
+                    example:
+                      correct: true
+                      correct_country_id: 155
+                      score: 1
+                      finished: false
+                      outcome: null
+                      next_question:
+                        prompt: Jordan
+                        options:
+                          -
+                            id: 2
+                            label: Kabul
+                          -
+                            id: 115
+                            label: Amman
+                          -
+                            id: 169
+                            label: Muscat
+                          -
+                            id: 105
+                            label: Tehran
+                      remaining_seconds: 16
+                      question_number: 2
+                    properties:
+                      correct:
+                        type: boolean
+                        example: true
+                      correct_country_id:
+                        type: integer
+                        example: 155
+                      score:
+                        type: integer
+                        example: 1
+                      finished:
+                        type: boolean
+                        example: false
+                      outcome:
+                        type: string
+                        example: null
+                        nullable: true
+                      next_question:
+                        type: object
+                        properties:
+                          prompt:
+                            type: string
+                            example: Jordan
+                          options:
+                            type: array
+                            example:
+                              -
+                                id: 2
+                                label: Kabul
+                              -
+                                id: 115
+                                label: Amman
+                              -
+                                id: 169
+                                label: Muscat
+                              -
+                                id: 105
+                                label: Tehran
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  example: 2
+                                label:
+                                  type: string
+                                  example: Kabul
+                      remaining_seconds:
+                        type: integer
+                        example: 16
+                      question_number:
+                        type: integer
+                        example: 2
+                  -
+                    description: 'Attempt ended'
+                    type: object
+                    example:
+                      correct: false
+                      correct_country_id: 19
+                      score: 0
+                      finished: true
+                      outcome: failed
+                      next_question: null
+                      remaining_seconds: null
+                      question_number: 1
+                    properties:
+                      correct:
+                        type: boolean
+                        example: false
+                      correct_country_id:
+                        type: integer
+                        example: 19
+                      score:
+                        type: integer
+                        example: 0
+                      finished:
+                        type: boolean
+                        example: true
+                      outcome:
+                        type: string
+                        example: failed
+                      next_question:
+                        type: string
+                        example: null
+                        nullable: true
+                      remaining_seconds:
+                        type: string
+                        example: null
+                        nullable: true
+                      question_number:
+                        type: integer
+                        example: 1
+        409:
+          description: 'No quiz'
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  message: 'No quiz in progress.'
+                properties:
+                  message:
+                    type: string
+                    example: 'No quiz in progress.'
       tags:
         - Quiz
       requestBody:
@@ -827,14 +1129,168 @@ paths:
       operationId: useALifeline
       description: "Uses one lifeline. Available lifelines:\n\n- `fifty-fifty` — returns `hidden_option_ids`: two wrong options to hide.\n- `extra-time` — adds 10 seconds to the current question and returns\n  the new `remaining_seconds`.\n- `skip` — moves to the next question without a point; the response is\n  the same as for an answer. Skipping the last question completes the quiz.\n\nErrors are returned using machine-readable codes in the `error` field:\n\n- `no_active_quiz` — No active quiz exists.\n- `question_expired` — The current question's deadline has expired.\n- `lifeline_already_used` — The requested lifeline has already been used."
       parameters: []
-      responses: {}
+      responses:
+        200:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: fifty-fifty
+                    type: object
+                    example:
+                      hidden_option_ids:
+                        - 45
+                        - 68
+                    properties:
+                      hidden_option_ids:
+                        type: array
+                        example:
+                          - 45
+                          - 68
+                        items:
+                          type: integer
+                  -
+                    description: extra-time
+                    type: object
+                    example:
+                      remaining_seconds: 18
+                    properties:
+                      remaining_seconds:
+                        type: integer
+                        example: 18
+                  -
+                    description: skip
+                    type: object
+                    example:
+                      correct: false
+                      correct_country_id: 155
+                      score: 0
+                      finished: false
+                      outcome: null
+                      next_question:
+                        prompt: Jordan
+                        options:
+                          -
+                            id: 2
+                            label: Kabul
+                          -
+                            id: 115
+                            label: Amman
+                          -
+                            id: 169
+                            label: Muscat
+                          -
+                            id: 105
+                            label: Tehran
+                      remaining_seconds: 16
+                      question_number: 2
+                    properties:
+                      correct:
+                        type: boolean
+                        example: false
+                      correct_country_id:
+                        type: integer
+                        example: 155
+                      score:
+                        type: integer
+                        example: 0
+                      finished:
+                        type: boolean
+                        example: false
+                      outcome:
+                        type: string
+                        example: null
+                        nullable: true
+                      next_question:
+                        type: object
+                        properties:
+                          prompt:
+                            type: string
+                            example: Jordan
+                          options:
+                            type: array
+                            example:
+                              -
+                                id: 2
+                                label: Kabul
+                              -
+                                id: 115
+                                label: Amman
+                              -
+                                id: 169
+                                label: Muscat
+                              -
+                                id: 105
+                                label: Tehran
+                            items:
+                              type: object
+                              properties:
+                                id:
+                                  type: integer
+                                  example: 2
+                                label:
+                                  type: string
+                                  example: Kabul
+                      remaining_seconds:
+                        type: integer
+                        example: 16
+                      question_number:
+                        type: integer
+                        example: 2
+        409:
+          description: ''
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  -
+                    description: 'Already used'
+                    type: object
+                    example:
+                      message: 'Lifeline unavailable: lifeline_already_used'
+                      error: lifeline_already_used
+                    properties:
+                      message:
+                        type: string
+                        example: 'Lifeline unavailable: lifeline_already_used'
+                      error:
+                        type: string
+                        example: lifeline_already_used
+                  -
+                    description: 'Question expired'
+                    type: object
+                    example:
+                      message: 'Lifeline unavailable: question_expired'
+                      error: question_expired
+                    properties:
+                      message:
+                        type: string
+                        example: 'Lifeline unavailable: question_expired'
+                      error:
+                        type: string
+                        example: question_expired
+                  -
+                    description: 'No active quiz'
+                    type: object
+                    example:
+                      message: 'Lifeline unavailable: no_active_quiz'
+                      error: no_active_quiz
+                    properties:
+                      message:
+                        type: string
+                        example: 'Lifeline unavailable: no_active_quiz'
+                      error:
+                        type: string
+                        example: no_active_quiz
       tags:
         - Quiz
     parameters:
       -
         in: path
         name: lifeline
-        description: 'The lifeline.'
+        description: 'The lifeline to use.'
         example: fifty-fifty
         required: true
         schema:

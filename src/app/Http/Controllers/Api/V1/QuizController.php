@@ -44,6 +44,10 @@ class QuizController extends Controller
      * rejected with an error and the message "A quiz is already in progress."
      * An expired quiz with unanswered questions does not
      * prevent the user from starting a new quiz.
+     *
+     * @responseFile 201 scenario="Quiz started" storage/responses/quiz/state.json
+     *
+     * @response 409 scenario="Quiz in progress" {"message": "A quiz is already in progress."}
      */
     public function store(StartQuizRequest $request): JsonResponse
     {
@@ -71,6 +75,10 @@ class QuizController extends Controller
      * the question is still returned with
      * `remaining_seconds: 0` — submit an answer to record the
      * timeout.
+     *
+     * @responseFile 200 scenario="Quiz in progress" storage/responses/quiz/state.json
+     *
+     * @response 404 scenario="No quiz" {"message": "No quiz in progress."}
      */
     public function show(Request $request): JsonResponse
     {
@@ -100,6 +108,11 @@ class QuizController extends Controller
      *
      * The response contains either `next_question` (if the quiz
      * continues) or `finished: true` together with `outcome` (if the attempt has ended).
+     *
+     * @responseFile 200 scenario="Correct answer" storage/responses/quiz/result-next.json
+     * @responseFile 200 scenario="Attempt ended" storage/responses/quiz/result-finished.json
+     *
+     * @response 409 scenario="No quiz" {"message": "No quiz in progress."}
      */
     public function answer(SubmitAnswerRequest $request): JsonResponse
     {
@@ -135,6 +148,17 @@ class QuizController extends Controller
      * - `no_active_quiz` — No active quiz exists.
      * - `question_expired` — The current question's deadline has expired.
      * - `lifeline_already_used` — The requested lifeline has already been used.
+     *
+     * @urlParam lifeline string required The lifeline to use. Enum: fifty-fifty, extra-time, skip. Example: fifty-fifty
+     *
+     * @response 200 scenario="fifty-fifty" {"hidden_option_ids": [45, 68]}
+     * @response 200 scenario="extra-time" {"remaining_seconds": 18}
+     *
+     * @responseFile 200 scenario="skip" storage/responses/quiz/result-next.json {"correct": false, "score": 0}
+     *
+     * @response 409 scenario="Already used" {"message": "Lifeline unavailable: lifeline_already_used", "error": "lifeline_already_used"}
+     * @response 409 scenario="Question expired" {"message":"Lifeline unavailable: question_expired", "error": "question_expired"}
+     * @response 409 scenario="No active quiz" {"message":"Lifeline unavailable: no_active_quiz", "error": "no_active_quiz"}
      */
     public function lifeline(Request $request, Lifeline $lifeline): JsonResponse
     {

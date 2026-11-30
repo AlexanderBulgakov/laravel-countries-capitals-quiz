@@ -64,7 +64,48 @@ endpoints:
     cleanBodyParameters:
       mode: country-capitals
     fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 201
+        content: |-
+          {
+              "question": {
+                  "prompt": "Taiwan",
+                  "options": [
+                      {
+                          "id": 120,
+                          "label": "Kuwait City"
+                      },
+                      {
+                          "id": 214,
+                          "label": "Sri Jayawardenepura Kotte"
+                      },
+                      {
+                          "id": 222,
+                          "label": "Taipei"
+                      },
+                      {
+                          "id": 152,
+                          "label": "Naypyidaw"
+                      }
+                  ]
+              },
+              "question_number": 1,
+              "total_questions": 10,
+              "score": 0,
+              "remaining_seconds": 16,
+              "used_lifelines": [],
+              "hidden_option_ids": []
+          }
+        headers: []
+        description: 'Quiz started'
+      -
+        custom: []
+        status: 409
+        content: '{"message": "A quiz is already in progress."}'
+        headers: []
+        description: 'Quiz in progress'
     responseFields: []
     auth:
       - headers
@@ -119,13 +160,45 @@ endpoints:
     responses:
       -
         custom: []
-        status: 401
-        content: '{"message":"Unauthenticated."}'
-        headers:
-          cache-control: 'no-cache, private'
-          content-type: application/json
-          access-control-allow-origin: '*'
-        description: null
+        status: 200
+        content: |-
+          {
+              "question": {
+                  "prompt": "Taiwan",
+                  "options": [
+                      {
+                          "id": 120,
+                          "label": "Kuwait City"
+                      },
+                      {
+                          "id": 214,
+                          "label": "Sri Jayawardenepura Kotte"
+                      },
+                      {
+                          "id": 222,
+                          "label": "Taipei"
+                      },
+                      {
+                          "id": 152,
+                          "label": "Naypyidaw"
+                      }
+                  ]
+              },
+              "question_number": 1,
+              "total_questions": 10,
+              "score": 0,
+              "remaining_seconds": 16,
+              "used_lifelines": [],
+              "hidden_option_ids": []
+          }
+        headers: []
+        description: 'Quiz in progress'
+      -
+        custom: []
+        status: 404
+        content: '{"message": "No quiz in progress."}'
+        headers: []
+        description: 'No quiz'
     responseFields: []
     auth:
       - headers
@@ -194,7 +267,65 @@ endpoints:
     cleanBodyParameters:
       option_id: 42
     fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+              "correct": true,
+              "correct_country_id": 155,
+              "score": 1,
+              "finished": false,
+              "outcome": null,
+              "next_question": {
+                  "prompt": "Jordan",
+                  "options": [
+                      {
+                          "id": 2,
+                          "label": "Kabul"
+                      },
+                      {
+                          "id": 115,
+                          "label": "Amman"
+                      },
+                      {
+                          "id": 169,
+                          "label": "Muscat"
+                      },
+                      {
+                          "id": 105,
+                          "label": "Tehran"
+                      }
+                  ]
+              },
+              "remaining_seconds": 16,
+              "question_number": 2
+          }
+        headers: []
+        description: 'Correct answer'
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+              "correct": false,
+              "correct_country_id": 19,
+              "score": 0,
+              "finished": true,
+              "outcome": "failed",
+              "next_question": null,
+              "remaining_seconds": null,
+              "question_number": 1
+          }
+        headers: []
+        description: 'Attempt ended'
+      -
+        custom: []
+        status: 409
+        content: '{"message": "No quiz in progress."}'
+        headers: []
+        description: 'No quiz'
     responseFields: []
     auth:
       - headers
@@ -248,12 +379,15 @@ endpoints:
       lifeline:
         custom: []
         name: lifeline
-        description: 'The lifeline.'
+        description: 'The lifeline to use.'
         required: true
         example: fifty-fifty
         type: string
-        enumValues: []
-        exampleWasSpecified: false
+        enumValues:
+          - fifty-fifty
+          - extra-time
+          - skip
+        exampleWasSpecified: true
         nullable: false
         deprecated: false
     cleanUrlParameters:
@@ -263,7 +397,43 @@ endpoints:
     bodyParameters: []
     cleanBodyParameters: []
     fileParameters: []
-    responses: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"hidden_option_ids": [45, 68]}'
+        headers: []
+        description: fifty-fifty
+      -
+        custom: []
+        status: 200
+        content: '{"remaining_seconds": 18}'
+        headers: []
+        description: extra-time
+      -
+        custom: []
+        status: 200
+        content: '{"correct":false,"correct_country_id":155,"score":0,"finished":false,"outcome":null,"next_question":{"prompt":"Jordan","options":[{"id":2,"label":"Kabul"},{"id":115,"label":"Amman"},{"id":169,"label":"Muscat"},{"id":105,"label":"Tehran"}]},"remaining_seconds":16,"question_number":2}'
+        headers: []
+        description: skip
+      -
+        custom: []
+        status: 409
+        content: '{"message": "Lifeline unavailable: lifeline_already_used", "error": "lifeline_already_used"}'
+        headers: []
+        description: 'Already used'
+      -
+        custom: []
+        status: 409
+        content: '{"message":"Lifeline unavailable: question_expired", "error": "question_expired"}'
+        headers: []
+        description: 'Question expired'
+      -
+        custom: []
+        status: 409
+        content: '{"message":"Lifeline unavailable: no_active_quiz", "error": "no_active_quiz"}'
+        headers: []
+        description: 'No active quiz'
     responseFields: []
     auth:
       - headers

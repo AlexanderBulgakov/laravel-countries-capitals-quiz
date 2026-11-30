@@ -1,0 +1,30 @@
+{
+    "correct": true,
+    "correct_country_id": 155,
+    "score": 1,
+    "finished": false,
+    "outcome": null,
+    "next_question": {
+        "prompt": "Jordan",
+        "options": [
+            {
+                "id": 2,
+                "label": "Kabul"
+            },
+            {
+                "id": 115,
+                "label": "Amman"
+            },
+            {
+                "id": 169,
+                "label": "Muscat"
+            },
+            {
+                "id": 105,
+                "label": "Tehran"
+            }
+        ]
+    },
+    "remaining_seconds": 16,
+    "question_number": 2
+}
