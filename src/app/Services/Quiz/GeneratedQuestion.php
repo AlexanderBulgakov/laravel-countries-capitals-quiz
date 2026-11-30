@@ -7,7 +7,7 @@ use App\Enums\QuizMode;
 /**
  * A single generated quiz question — which countries participate and in
  * what order, decided once and then replayed identically from the session
- * (see GuestQuizSession::current()) instead of re-rolling on every request.
+ * (see QuizSession::current()) instead of re-rolling on every request.
  *
  * Carries only ids, never display data (name/flag/capital name) — hydrating
  * those is a rendering concern, kept separate so this stays trivially

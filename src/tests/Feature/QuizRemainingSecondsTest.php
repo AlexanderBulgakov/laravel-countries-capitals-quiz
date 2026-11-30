@@ -3,7 +3,7 @@
 use App\Enums\QuizMode;
 use App\Models\Capital;
 use App\Models\Country;
-use App\Services\Quiz\GuestQuizSession;
+use App\Services\Quiz\QuizSession;
 
 it('returns a positive remaining time right after starting', function () {
     Country::factory()
@@ -11,7 +11,7 @@ it('returns a positive remaining time right after starting', function () {
         ->has(Capital::factory())
         ->create(['region' => 'Europe']);
 
-    $quizSession = app(GuestQuizSession::class);
+    $quizSession = app(QuizSession::class);
     $quizSession->start(QuizMode::CountryToCapital);
 
     expect($quizSession->remainingSeconds())->toBeGreaterThan(0);
@@ -23,7 +23,7 @@ it('never returns a negative remaining time once the duration has passed', funct
         ->has(Capital::factory())
         ->create(['region' => 'Europe']);
 
-    $quizSession = app(GuestQuizSession::class);
+    $quizSession = app(QuizSession::class);
     $quizSession->start(QuizMode::CountryToCapital);
 
     session(['quiz.pending.question_started_at' => now()->subMinutes(5)->timestamp]);

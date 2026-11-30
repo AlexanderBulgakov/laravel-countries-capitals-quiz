@@ -4,7 +4,7 @@ use App\Enums\QuizMode;
 use App\Enums\QuizOutcome;
 use App\Models\Capital;
 use App\Models\Country;
-use App\Services\Quiz\GuestQuizSession;
+use App\Services\Quiz\QuizSession;
 
 it('ends the attempt when the answer is wrong', function () {
     Country::factory()
@@ -12,7 +12,7 @@ it('ends the attempt when the answer is wrong', function () {
         ->has(Capital::factory())
         ->create(['region' => 'Europe']);
 
-    $quizSession = app(GuestQuizSession::class);
+    $quizSession = app(QuizSession::class);
     $quizSession->start(QuizMode::CountryToCapital);
 
     $pending = session('quiz.pending');

@@ -13,9 +13,9 @@ use App\Services\Quiz\State\QuizStateStore;
 
 /**
  * Tracks an in-progress quiz attempt in a QuizStateStore (session for web, cache for API).
- * Despite the name, this will keep being used once logged-in users exist too.
+ * Works for both unauthenticated and authenticated users.
  */
-class GuestQuizSession
+class QuizSession
 {
     public const TOTAL_QUESTIONS = 10;
 

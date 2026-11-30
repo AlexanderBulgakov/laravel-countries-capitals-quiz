@@ -6,8 +6,8 @@ use App\Enums\Lifeline;
 use App\Enums\QuizMode;
 use App\Enums\QuizOutcome;
 use App\Services\Quiz\AnswerResult;
-use App\Services\Quiz\GuestQuizSession;
 use App\Services\Quiz\QuestionPresenter;
+use App\Services\Quiz\QuizSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -22,7 +22,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function start(QuizMode $mode, GuestQuizSession $quizSession)
+    public function start(QuizMode $mode, QuizSession $quizSession)
     {
         $current = $quizSession->current();
         // Checks mode too, not just presence — otherwise switching modes
@@ -33,7 +33,7 @@ class QuizController extends Controller
         return view('quiz.play', [
             ...$this->presenter->present($question),
             'remainingSeconds' => $quizSession->remainingSeconds(),
-            // Loader compensates for REVEAL_DELAY_SECONDS (see GuestQuizSession)
+            // Loader compensates for REVEAL_DELAY_SECONDS (see QuizSession)
             // only on the very first reveal — on resume that delay has already
             // played out before the page reload.
             'showLoader' => ! $resuming,
@@ -45,7 +45,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function answer(Request $request, GuestQuizSession $quizSession)
+    public function answer(Request $request, QuizSession $quizSession)
     {
         if (! $quizSession->current()) {
             return response()->json(['error' => 'no_active_quiz'], 409);
@@ -59,7 +59,7 @@ class QuizController extends Controller
         return $this->resultResponse($quizSession->submitAnswer($optionId), $quizSession);
     }
 
-    private function resultResponse(AnswerResult $result, GuestQuizSession $quizSession): JsonResponse
+    private function resultResponse(AnswerResult $result, QuizSession $quizSession): JsonResponse
     {
         if ($result->finished && auth()->check()) {
             $quizSession->dispatchFinishedEvent(auth()->user());
@@ -81,7 +81,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function results(GuestQuizSession $quizSession)
+    public function results(QuizSession $quizSession)
     {
         $lastResult = $quizSession->lastResult();
 
@@ -101,7 +101,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function lifeline(Lifeline $lifeline, GuestQuizSession $quizSession)
+    public function lifeline(Lifeline $lifeline, QuizSession $quizSession)
     {
         return match ($lifeline) {
             Lifeline::FiftyFifty => response()->json([

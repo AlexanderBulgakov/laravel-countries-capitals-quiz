@@ -1,7 +1,7 @@
 <?php
 
-use App\Services\Quiz\GuestQuizSession;
 use App\Services\Quiz\PrizeLadder;
+use App\Services\Quiz\QuizSession;
 
 it('awards the highest threshold the score has reached', function (int $score, int $money) {
     expect(PrizeLadder::moneyFor($score))->toBe($money);
@@ -16,5 +16,5 @@ it('awards the highest threshold the score has reached', function (int $score, i
 ]);
 
 it('puts the top threshold at the total number of questions', function () {
-    expect(max(array_keys(PrizeLadder::THRESHOLDS)))->toBe(GuestQuizSession::TOTAL_QUESTIONS);
+    expect(max(array_keys(PrizeLadder::THRESHOLDS)))->toBe(QuizSession::TOTAL_QUESTIONS);
 });

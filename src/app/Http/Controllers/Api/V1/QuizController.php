@@ -10,8 +10,8 @@ use App\Http\Requests\Api\V1\SubmitAnswerRequest;
 use App\Models\User;
 use App\Services\Quiz\AnswerResult;
 use App\Services\Quiz\GeneratedQuestion;
-use App\Services\Quiz\GuestQuizSession;
 use App\Services\Quiz\QuestionPresenter;
+use App\Services\Quiz\QuizSession;
 use App\Services\Quiz\State\CacheQuizStateStore;
 use Closure;
 use Illuminate\Http\JsonResponse;
@@ -173,7 +173,7 @@ class QuizController extends Controller
         });
     }
 
-    private function skipResponse(GuestQuizSession $quizSession, User $user): array
+    private function skipResponse(QuizSession $quizSession, User $user): array
     {
         $result = $quizSession->skip();
 
@@ -182,14 +182,14 @@ class QuizController extends Controller
         return $this->resultResponse($result, $quizSession);
     }
 
-    private function dispatchIfFinished(AnswerResult $result, GuestQuizSession $quizSession, User $user): void
+    private function dispatchIfFinished(AnswerResult $result, QuizSession $quizSession, User $user): void
     {
         if ($result->finished) {
             $quizSession->dispatchFinishedEvent($user);
         }
     }
 
-    private function resultResponse(AnswerResult $result, GuestQuizSession $quizSession): array
+    private function resultResponse(AnswerResult $result, QuizSession $quizSession): array
     {
         return [
             'correct' => $result->correct,
@@ -207,7 +207,7 @@ class QuizController extends Controller
         ];
     }
 
-    private function stateResponse(GuestQuizSession $quizSession, GeneratedQuestion $question): array
+    private function stateResponse(QuizSession $quizSession, GeneratedQuestion $question): array
     {
         return [
             'question' => $this->presenter->present($question),
@@ -220,9 +220,9 @@ class QuizController extends Controller
         ];
     }
 
-    private function quizSession(Request $request): GuestQuizSession
+    private function quizSession(Request $request): QuizSession
     {
-        return app()->make(GuestQuizSession::class, [
+        return app()->make(QuizSession::class, [
             'store' => new CacheQuizStateStore($request->user()->id),
         ]);
     }

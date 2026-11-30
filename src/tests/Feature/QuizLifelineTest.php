@@ -7,8 +7,8 @@ use App\Models\Capital;
 use App\Models\Country;
 use App\Models\QuizAttempt;
 use App\Models\User;
-use App\Services\Quiz\GuestQuizSession;
 use App\Services\Quiz\PrizeLadder;
+use App\Services\Quiz\QuizSession;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -85,7 +85,7 @@ it('keeps fifty-fifty spent on the next question', function () {
 it('rejects a lifeline after the question timer expired', function () {
     get(route('quiz.start', QuizMode::CountryToCapital));
 
-    $this->travel(16)->seconds(); // GuestQuizSession::DURATION_SECONDS
+    $this->travel(16)->seconds(); // QuizSession::DURATION_SECONDS
 
     postJson(route('quiz.lifeline', Lifeline::FiftyFifty))
         ->assertConflict()
@@ -126,10 +126,10 @@ it('adds extra time to the remaining seconds', function () {
 
     $this->travel(5)->seconds();
 
-    // GuestQuizSession::DURATION_SECONDS
+    // QuizSession::DURATION_SECONDS
     postJson(route('quiz.lifeline', Lifeline::ExtraTime))
         ->assertOk()
-        ->assertJson(['remaining_seconds' => 16 - 5 + GuestQuizSession::EXTRA_TIME_SECONDS]);
+        ->assertJson(['remaining_seconds' => 16 - 5 + QuizSession::EXTRA_TIME_SECONDS]);
 });
 
 it('accepts an answer after the base timer when extra time was used', function () {
@@ -149,7 +149,7 @@ it('still times out after the extended deadline', function () {
 
     postJson(route('quiz.lifeline', Lifeline::ExtraTime))->assertOk();
 
-    $this->travel(16 + GuestQuizSession::EXTRA_TIME_SECONDS)->seconds(); // GuestQuizSession::DURATION_SECONDS
+    $this->travel(16 + QuizSession::EXTRA_TIME_SECONDS)->seconds(); // QuizSession::DURATION_SECONDS
 
     postJson(route('quiz.answer'), ['option_id' => session('quiz.pending.target_country_id')])
         ->assertOk()
@@ -159,7 +159,7 @@ it('still times out after the extended deadline', function () {
 it('treats extra time requested after expiry as a timeout, not a bonus', function () {
     get(route('quiz.start', QuizMode::CountryToCapital));
 
-    $this->travel(16)->seconds(); // GuestQuizSession::DURATION_SECONDS
+    $this->travel(16)->seconds(); // QuizSession::DURATION_SECONDS
 
     postJson(route('quiz.lifeline', Lifeline::ExtraTime))
         ->assertConflict()
@@ -177,7 +177,7 @@ it('resets extra time on the next question', function () {
 
     postJson(route('quiz.lifeline', Lifeline::ExtraTime))
         ->assertOk()
-        ->assertJson(['remaining_seconds' => 16 + GuestQuizSession::EXTRA_TIME_SECONDS]);
+        ->assertJson(['remaining_seconds' => 16 + QuizSession::EXTRA_TIME_SECONDS]);
 
     postJson(route('quiz.answer'), ['option_id' => session('quiz.pending.target_country_id')])
         ->assertOk()
@@ -287,7 +287,7 @@ it('shows a skipped question as skipped even when the attempt timed out', functi
 
     postJson(route('quiz.lifeline', Lifeline::Skip))->assertOk();
 
-    $this->travel(16)->seconds(); // GuestQuizSession::DURATION_SECONDS
+    $this->travel(16)->seconds(); // QuizSession::DURATION_SECONDS
 
     postJson(route('quiz.answer'), ['option_id' => session('quiz.pending.target_country_id')])
         ->assertOk();
