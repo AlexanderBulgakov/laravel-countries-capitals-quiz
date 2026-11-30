@@ -18,10 +18,33 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
+/**
+ * @group Quiz
+ *
+ * A quiz is 10 questions in a row. Each question has a 16-second timer;
+ * a wrong answer or a timeout ends the attempt immediately. Each lifeline
+ * can be used once per attempt. Completed attempts (all 10 questions)
+ * count towards the leaderboard.
+ *
+ * Only one request per user is processed at a time: a concurrent
+ * request to start, answer or use a lifeline gets `409` with
+ * "Another quiz request is in progress."
+ *
+ * @authenticated
+ */
 class QuizController extends Controller
 {
     public function __construct(private QuestionPresenter $presenter) {}
 
+    /**
+     * Start a new quiz
+     *
+     * Starts a new quiz for the authenticated user. If the
+     * user already has a quiz in progress, the request is
+     * rejected with an error and the message "A quiz is already in progress."
+     * An expired quiz with unanswered questions does not
+     * prevent the user from starting a new quiz.
+     */
     public function store(StartQuizRequest $request): JsonResponse
     {
         return $this->withQuizLock($request, function () use ($request) {
@@ -37,6 +60,18 @@ class QuizController extends Controller
         });
     }
 
+    /**
+     * Get the current quiz state
+     *
+     * Returns the current question, score, timer and used lifelines
+     * of the authenticated user's active quiz. If no quiz is currently in
+     * progress, the request returns an error with the message "No quiz in progress."
+     *
+     * If the time for the current question has run out,
+     * the question is still returned with
+     * `remaining_seconds: 0` — submit an answer to record the
+     * timeout.
+     */
     public function show(Request $request): JsonResponse
     {
         $quizSession = $this->quizSession($request);
@@ -49,6 +84,23 @@ class QuizController extends Controller
         return response()->json($this->stateResponse($quizSession, $question));
     }
 
+    /**
+     * Submit quiz answer
+     *
+     * Submits an answer to the current question. If no quiz
+     * is currently in progress, the request returns an
+     * error with the message "No quiz in progress."
+     *
+     * Send `option_id: null` when the timer runs out on the
+     * client. Sent before the deadline, it counts as a wrong answer.
+     *
+     * An incorrect answer or an answer submitted after the deadline
+     * ends the quiz attempt. Any answer submitted after the deadline
+     * is treated as a timeout, even if the selected option is correct.
+     *
+     * The response contains either `next_question` (if the quiz
+     * continues) or `finished: true` together with `outcome` (if the attempt has ended).
+     */
     public function answer(SubmitAnswerRequest $request): JsonResponse
     {
         return $this->withQuizLock($request, function () use ($request) {
@@ -67,6 +119,23 @@ class QuizController extends Controller
         });
     }
 
+    /**
+     * Use a lifeline
+     *
+     * Uses one lifeline. Available lifelines:
+     *
+     * - `fifty-fifty` — returns `hidden_option_ids`: two wrong options to hide.
+     * - `extra-time` — adds 10 seconds to the current question and returns
+     *   the new `remaining_seconds`.
+     * - `skip` — moves to the next question without a point; the response is
+     *   the same as for an answer. Skipping the last question completes the quiz.
+     *
+     * Errors are returned using machine-readable codes in the `error` field:
+     *
+     * - `no_active_quiz` — No active quiz exists.
+     * - `question_expired` — The current question's deadline has expired.
+     * - `lifeline_already_used` — The requested lifeline has already been used.
+     */
     public function lifeline(Request $request, Lifeline $lifeline): JsonResponse
     {
         return $this->withQuizLock($request, function () use ($request, $lifeline) {

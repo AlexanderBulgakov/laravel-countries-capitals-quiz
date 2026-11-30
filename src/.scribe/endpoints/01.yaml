@@ -1,0 +1,112 @@
+name: Countries
+description: |-
+
+  Provides endpoints for retrieving the list of available countries and their details.
+endpoints:
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/v1/countries/{id}'
+    metadata:
+      custom: []
+      groupName: Countries
+      groupDescription: |-
+
+        Provides endpoints for retrieving the list of available countries and their details.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Get country details'
+      description: |-
+        Returns detailed information about a specific country,
+        including its region, subregion, languages, population,
+        area, density, memberships and weather for capitals.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      id:
+        custom: []
+        name: id
+        description: 'The ID of the country.'
+        required: true
+        example: 2
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      id: 2
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":{"id":2,"cca3":"AFG","name":"Afghanistan","official_name":"Islamic Republic of Afghanistan","region":"Asia","subregion":"Southern Asia","description":"Afghanistan is a landlocked country in South and Central Asia, crossed by the Hindu Kush range.","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/af.svg","population":43844000,"area_km2":652230,"density":67.22,"sovereign":true,"languages":["Dari","Pashto","Turkmen"],"memberships":["un"],"capitals":[{"name":"Kabul","lat":34.52,"lng":69.18,"weather":{"temperature_c":3.3,"wind_speed_kmh":6.9,"condition":{"code":1,"label":"Mainly clear"},"is_day":false,"observed_at":"2026-11-30T01:00:00+00:00","is_stale":false}}]}}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '120'
+          x-ratelimit-remaining: '116'
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: api/v1/countries
+    metadata:
+      custom: []
+      groupName: Countries
+      groupDescription: |-
+
+        Provides endpoints for retrieving the list of available countries and their details.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'List countries'
+      description: |-
+        Returns a paginated collection of available countries, displaying 21 countries per page.
+        Supports filtering by the following criteria: Region, Subregion, Language,
+        Sovereign status, Population, Area, Density, and Memberships.
+        Sorted by common name.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters: []
+    cleanUrlParameters: []
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: '{"data":[{"id":1,"cca3":"","name":"Abkhazia","region":"Asia","subregion":"Western Asia","flag_url":"","capitals":["Sukhumi"]},{"id":2,"cca3":"AFG","name":"Afghanistan","region":"Asia","subregion":"Southern Asia","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/af.svg","capitals":["Kabul"]},{"id":3,"cca3":"ALB","name":"Albania","region":"Europe","subregion":"Southeast Europe","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/al.svg","capitals":["Tirana"]},{"id":4,"cca3":"DZA","name":"Algeria","region":"Africa","subregion":"Northern Africa","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/dz.svg","capitals":["Algiers"]},{"id":5,"cca3":"ASM","name":"American Samoa","region":"Oceania","subregion":"Polynesia","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/as.svg","capitals":["Pago Pago"]},{"id":6,"cca3":"AND","name":"Andorra","region":"Europe","subregion":"Southern Europe","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/ad.svg","capitals":["Andorra la Vella"]},{"id":7,"cca3":"AGO","name":"Angola","region":"Africa","subregion":"Middle Africa","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/ao.svg","capitals":["Luanda"]},{"id":8,"cca3":"AIA","name":"Anguilla","region":"Americas","subregion":"Caribbean","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/ai.svg","capitals":["The Valley"]},{"id":302,"cca3":"ATA","name":"Antarctica","region":"Antarctic","subregion":null,"flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/aq.svg","capitals":[]},{"id":10,"cca3":"ATG","name":"Antigua and Barbuda","region":"Americas","subregion":"Caribbean","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/ag.svg","capitals":["Saint John''s"]},{"id":11,"cca3":"ARG","name":"Argentina","region":"Americas","subregion":"South America","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/ar.svg","capitals":["Buenos Aires"]},{"id":12,"cca3":"ARM","name":"Armenia","region":"Asia","subregion":"Western Asia","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/am.svg","capitals":["Yerevan"]},{"id":13,"cca3":"ABW","name":"Aruba","region":"Americas","subregion":"Caribbean","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/aw.svg","capitals":["Oranjestad"]},{"id":14,"cca3":"AUS","name":"Australia","region":"Oceania","subregion":"Australia and New Zealand","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/au.svg","capitals":["Canberra"]},{"id":15,"cca3":"AUT","name":"Austria","region":"Europe","subregion":"Central Europe","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/at.svg","capitals":["Vienna"]},{"id":16,"cca3":"AZE","name":"Azerbaijan","region":"Asia","subregion":"Western Asia","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/az.svg","capitals":["Baku"]},{"id":17,"cca3":"BHS","name":"Bahamas","region":"Americas","subregion":"Caribbean","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/bs.svg","capitals":["Nassau"]},{"id":18,"cca3":"BHR","name":"Bahrain","region":"Asia","subregion":"Western Asia","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/bh.svg","capitals":["Manama"]},{"id":19,"cca3":"BGD","name":"Bangladesh","region":"Asia","subregion":"Southern Asia","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/bd.svg","capitals":["Dhaka"]},{"id":20,"cca3":"BRB","name":"Barbados","region":"Americas","subregion":"Caribbean","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/bb.svg","capitals":["Bridgetown"]},{"id":21,"cca3":"BLR","name":"Belarus","region":"Europe","subregion":"Eastern Europe","flag_url":"https:\/\/flags.restcountries.com\/v5\/svg\/by.svg","capitals":["Minsk"]}],"links":{"first":"http:\/\/localhost\/api\/v1\/countries?page=1","last":"http:\/\/localhost\/api\/v1\/countries?page=13","prev":null,"next":"http:\/\/localhost\/api\/v1\/countries?page=2"},"meta":{"current_page":1,"from":1,"last_page":13,"links":[{"url":null,"label":"&laquo; Previous","page":null,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=1","label":"1","page":1,"active":true},{"url":"http:\/\/localhost\/api\/v1\/countries?page=2","label":"2","page":2,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=3","label":"3","page":3,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=4","label":"4","page":4,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=5","label":"5","page":5,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=6","label":"6","page":6,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=7","label":"7","page":7,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=8","label":"8","page":8,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=9","label":"9","page":9,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=10","label":"10","page":10,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=11","label":"11","page":11,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=12","label":"12","page":12,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=13","label":"13","page":13,"active":false},{"url":"http:\/\/localhost\/api\/v1\/countries?page=2","label":"Next &raquo;","page":2,"active":false}],"path":"http:\/\/localhost\/api\/v1\/countries","per_page":21,"to":21,"total":254}}'
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          x-ratelimit-limit: '120'
+          x-ratelimit-remaining: '115'
+          access-control-allow-origin: '*'
+        description: null
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null

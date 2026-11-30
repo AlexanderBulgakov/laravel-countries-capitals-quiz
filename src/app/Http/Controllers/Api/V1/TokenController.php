@@ -11,8 +11,19 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @group Authentication
+ *
+ * Issue and revoke personal access tokens.
+ */
 class TokenController extends Controller
 {
+    /**
+     * Issue a token
+     *
+     * Exchanges email and password for a personal access token. The plain-text
+     * token is returned only once — store it on the client.
+     */
     public function store(StoreTokenRequest $request): JsonResponse
     {
         $email = $request->input('email');
@@ -32,6 +43,13 @@ class TokenController extends Controller
         ], 201);
     }
 
+    /**
+     * Revoke the current token
+     *
+     * Deletes the token used for this request. Other tokens of the user stay valid.
+     *
+     * @authenticated
+     */
     public function destroy(Request $request): Response
     {
         $request->user()->currentAccessToken()->delete();

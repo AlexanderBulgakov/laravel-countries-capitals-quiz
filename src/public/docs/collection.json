@@ -1,0 +1,463 @@
+{
+    "variable": [
+        {
+            "id": "baseUrl",
+            "key": "baseUrl",
+            "type": "string",
+            "name": "string",
+            "value": "http:\/\/localhost"
+        }
+    ],
+    "info": {
+        "name": "Countries & Capitals Quiz API",
+        "_postman_id": "9e665223-6cb5-48e3-84bc-6a6df319de71",
+        "description": "REST API for a country & capital guessing game: quiz with lifelines, global leaderboard, country catalogue with live capital weather.",
+        "schema": "https:\/\/schema.getpostman.com\/json\/collection\/v2.1.0\/collection.json"
+    },
+    "item": [
+        {
+            "name": "Authentication",
+            "description": "\nIssue and revoke personal access tokens.",
+            "item": [
+                {
+                    "name": "Issue a token",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/tokens",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/tokens"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"email\":\"gbailey@example.net\",\"password\":\"+-0pBNvYgxwmi\\\/#iw\",\"device_name\":\"u\"}"
+                        },
+                        "description": "Exchanges email and password for a personal access token. The plain-text\ntoken is returned only once \u2014 store it on the client.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Revoke the current token",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/tokens\/current",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/tokens\/current"
+                        },
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Deletes the token used for this request. Other tokens of the user stay valid."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get the current user",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/me",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/me"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns the profile information of the currently authenticated user."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Countries",
+            "description": "\nProvides endpoints for retrieving the list of available countries and their details.",
+            "item": [
+                {
+                    "name": "Get country details",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/countries\/:id",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/countries\/:id",
+                            "variable": [
+                                {
+                                    "id": "id",
+                                    "key": "id",
+                                    "value": 2,
+                                    "description": "The ID of the country."
+                                }
+                            ]
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns detailed information about a specific country,\nincluding its region, subregion, languages, population,\narea, density, memberships and weather for capitals.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "120"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "116"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 200,
+                            "body": "{\"data\":{\"id\":2,\"cca3\":\"AFG\",\"name\":\"Afghanistan\",\"official_name\":\"Islamic Republic of Afghanistan\",\"region\":\"Asia\",\"subregion\":\"Southern Asia\",\"description\":\"Afghanistan is a landlocked country in South and Central Asia, crossed by the Hindu Kush range.\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/af.svg\",\"population\":43844000,\"area_km2\":652230,\"density\":67.22,\"sovereign\":true,\"languages\":[\"Dari\",\"Pashto\",\"Turkmen\"],\"memberships\":[\"un\"],\"capitals\":[{\"name\":\"Kabul\",\"lat\":34.52,\"lng\":69.18,\"weather\":{\"temperature_c\":3.3,\"wind_speed_kmh\":6.9,\"condition\":{\"code\":1,\"label\":\"Mainly clear\"},\"is_day\":false,\"observed_at\":\"2026-11-30T01:00:00+00:00\",\"is_stale\":false}}]}}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "List countries",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/countries",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/countries"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns a paginated collection of available countries, displaying 21 countries per page.\nSupports filtering by the following criteria: Region, Subregion, Language,\nSovereign status, Population, Area, Density, and Memberships.\nSorted by common name.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "120"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "115"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 200,
+                            "body": "{\"data\":[{\"id\":1,\"cca3\":\"\",\"name\":\"Abkhazia\",\"region\":\"Asia\",\"subregion\":\"Western Asia\",\"flag_url\":\"\",\"capitals\":[\"Sukhumi\"]},{\"id\":2,\"cca3\":\"AFG\",\"name\":\"Afghanistan\",\"region\":\"Asia\",\"subregion\":\"Southern Asia\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/af.svg\",\"capitals\":[\"Kabul\"]},{\"id\":3,\"cca3\":\"ALB\",\"name\":\"Albania\",\"region\":\"Europe\",\"subregion\":\"Southeast Europe\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/al.svg\",\"capitals\":[\"Tirana\"]},{\"id\":4,\"cca3\":\"DZA\",\"name\":\"Algeria\",\"region\":\"Africa\",\"subregion\":\"Northern Africa\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/dz.svg\",\"capitals\":[\"Algiers\"]},{\"id\":5,\"cca3\":\"ASM\",\"name\":\"American Samoa\",\"region\":\"Oceania\",\"subregion\":\"Polynesia\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/as.svg\",\"capitals\":[\"Pago Pago\"]},{\"id\":6,\"cca3\":\"AND\",\"name\":\"Andorra\",\"region\":\"Europe\",\"subregion\":\"Southern Europe\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/ad.svg\",\"capitals\":[\"Andorra la Vella\"]},{\"id\":7,\"cca3\":\"AGO\",\"name\":\"Angola\",\"region\":\"Africa\",\"subregion\":\"Middle Africa\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/ao.svg\",\"capitals\":[\"Luanda\"]},{\"id\":8,\"cca3\":\"AIA\",\"name\":\"Anguilla\",\"region\":\"Americas\",\"subregion\":\"Caribbean\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/ai.svg\",\"capitals\":[\"The Valley\"]},{\"id\":302,\"cca3\":\"ATA\",\"name\":\"Antarctica\",\"region\":\"Antarctic\",\"subregion\":null,\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/aq.svg\",\"capitals\":[]},{\"id\":10,\"cca3\":\"ATG\",\"name\":\"Antigua and Barbuda\",\"region\":\"Americas\",\"subregion\":\"Caribbean\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/ag.svg\",\"capitals\":[\"Saint John's\"]},{\"id\":11,\"cca3\":\"ARG\",\"name\":\"Argentina\",\"region\":\"Americas\",\"subregion\":\"South America\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/ar.svg\",\"capitals\":[\"Buenos Aires\"]},{\"id\":12,\"cca3\":\"ARM\",\"name\":\"Armenia\",\"region\":\"Asia\",\"subregion\":\"Western Asia\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/am.svg\",\"capitals\":[\"Yerevan\"]},{\"id\":13,\"cca3\":\"ABW\",\"name\":\"Aruba\",\"region\":\"Americas\",\"subregion\":\"Caribbean\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/aw.svg\",\"capitals\":[\"Oranjestad\"]},{\"id\":14,\"cca3\":\"AUS\",\"name\":\"Australia\",\"region\":\"Oceania\",\"subregion\":\"Australia and New Zealand\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/au.svg\",\"capitals\":[\"Canberra\"]},{\"id\":15,\"cca3\":\"AUT\",\"name\":\"Austria\",\"region\":\"Europe\",\"subregion\":\"Central Europe\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/at.svg\",\"capitals\":[\"Vienna\"]},{\"id\":16,\"cca3\":\"AZE\",\"name\":\"Azerbaijan\",\"region\":\"Asia\",\"subregion\":\"Western Asia\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/az.svg\",\"capitals\":[\"Baku\"]},{\"id\":17,\"cca3\":\"BHS\",\"name\":\"Bahamas\",\"region\":\"Americas\",\"subregion\":\"Caribbean\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/bs.svg\",\"capitals\":[\"Nassau\"]},{\"id\":18,\"cca3\":\"BHR\",\"name\":\"Bahrain\",\"region\":\"Asia\",\"subregion\":\"Western Asia\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/bh.svg\",\"capitals\":[\"Manama\"]},{\"id\":19,\"cca3\":\"BGD\",\"name\":\"Bangladesh\",\"region\":\"Asia\",\"subregion\":\"Southern Asia\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/bd.svg\",\"capitals\":[\"Dhaka\"]},{\"id\":20,\"cca3\":\"BRB\",\"name\":\"Barbados\",\"region\":\"Americas\",\"subregion\":\"Caribbean\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/bb.svg\",\"capitals\":[\"Bridgetown\"]},{\"id\":21,\"cca3\":\"BLR\",\"name\":\"Belarus\",\"region\":\"Europe\",\"subregion\":\"Eastern Europe\",\"flag_url\":\"https:\\\/\\\/flags.restcountries.com\\\/v5\\\/svg\\\/by.svg\",\"capitals\":[\"Minsk\"]}],\"links\":{\"first\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=1\",\"last\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=13\",\"prev\":null,\"next\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=2\"},\"meta\":{\"current_page\":1,\"from\":1,\"last_page\":13,\"links\":[{\"url\":null,\"label\":\"&laquo; Previous\",\"page\":null,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=1\",\"label\":\"1\",\"page\":1,\"active\":true},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=2\",\"label\":\"2\",\"page\":2,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=3\",\"label\":\"3\",\"page\":3,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=4\",\"label\":\"4\",\"page\":4,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=5\",\"label\":\"5\",\"page\":5,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=6\",\"label\":\"6\",\"page\":6,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=7\",\"label\":\"7\",\"page\":7,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=8\",\"label\":\"8\",\"page\":8,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=9\",\"label\":\"9\",\"page\":9,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=10\",\"label\":\"10\",\"page\":10,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=11\",\"label\":\"11\",\"page\":11,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=12\",\"label\":\"12\",\"page\":12,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=13\",\"label\":\"13\",\"page\":13,\"active\":false},{\"url\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries?page=2\",\"label\":\"Next &raquo;\",\"page\":2,\"active\":false}],\"path\":\"http:\\\/\\\/localhost\\\/api\\\/v1\\\/countries\",\"per_page\":21,\"to\":21,\"total\":254}}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Leaderboard",
+            "description": "\nGlobal ranking of players by completed quizzes.",
+            "item": [
+                {
+                    "name": "Get leaderboard rankings",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/leaderboard",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/leaderboard"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns users ranked in the top 100 places by the number\nof completed quizzes. Users with the same count share\na rank, so the list may contain more than 100 entries.\n\nIf the request has a valid token, `me` contains the current\nuser's position \u2014 even if they are already in the list.\n`me` is `null` without a token or when the user has no completed\nquizzes yet.",
+                        "auth": {
+                            "type": "noauth"
+                        }
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "x-ratelimit-limit",
+                                    "value": "120"
+                                },
+                                {
+                                    "key": "x-ratelimit-remaining",
+                                    "value": "114"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 200,
+                            "body": "{\"data\":[{\"user\":{\"id\":2,\"name\":\"test\"},\"completed_count\":6,\"rank\":1},{\"user\":{\"id\":1,\"name\":\"Admin\"},\"completed_count\":3,\"rank\":2},{\"user\":{\"id\":4,\"name\":\"test3\"},\"completed_count\":2,\"rank\":3},{\"user\":{\"id\":3,\"name\":\"test2\"},\"completed_count\":1,\"rank\":4}],\"me\":null}",
+                            "name": ""
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Quiz",
+            "description": "\nA quiz is 10 questions in a row. Each question has a 16-second timer;\na wrong answer or a timeout ends the attempt immediately. Each lifeline\ncan be used once per attempt. Completed attempts (all 10 questions)\ncount towards the leaderboard.\n\nOnly one request per user is processed at a time: a concurrent\nrequest to start, answer or use a lifeline gets `409` with\n\"Another quiz request is in progress.\"",
+            "item": [
+                {
+                    "name": "Start a new quiz",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/quiz",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/quiz"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"mode\":\"capital-countries\"}"
+                        },
+                        "description": "Starts a new quiz for the authenticated user. If the\nuser already has a quiz in progress, the request is\nrejected with an error and the message \"A quiz is already in progress.\"\nAn expired quiz with unanswered questions does not\nprevent the user from starting a new quiz."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get the current quiz state",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/quiz",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/quiz"
+                        },
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Returns the current question, score, timer and used lifelines\nof the authenticated user's active quiz. If no quiz is currently in\nprogress, the request returns an error with the message \"No quiz in progress.\"\n\nIf the time for the current question has run out,\nthe question is still returned with\n`remaining_seconds: 0` \u2014 submit an answer to record the\ntimeout."
+                    },
+                    "response": [
+                        {
+                            "header": [
+                                {
+                                    "key": "cache-control",
+                                    "value": "no-cache, private"
+                                },
+                                {
+                                    "key": "content-type",
+                                    "value": "application\/json"
+                                },
+                                {
+                                    "key": "access-control-allow-origin",
+                                    "value": "*"
+                                }
+                            ],
+                            "code": 401,
+                            "body": "{\"message\":\"Unauthenticated.\"}",
+                            "name": ""
+                        }
+                    ]
+                },
+                {
+                    "name": "Submit quiz answer",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/quiz\/answer",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/quiz\/answer"
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\"option_id\":16}"
+                        },
+                        "description": "Submits an answer to the current question. If no quiz\nis currently in progress, the request returns an\nerror with the message \"No quiz in progress.\"\n\nSend `option_id: null` when the timer runs out on the\nclient. Sent before the deadline, it counts as a wrong answer.\n\nAn incorrect answer or an answer submitted after the deadline\nends the quiz attempt. Any answer submitted after the deadline\nis treated as a timeout, even if the selected option is correct.\n\nThe response contains either `next_question` (if the quiz\ncontinues) or `finished: true` together with `outcome` (if the attempt has ended)."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Use a lifeline",
+                    "request": {
+                        "url": {
+                            "host": "{{baseUrl}}",
+                            "path": "api\/v1\/quiz\/lifelines\/:lifeline",
+                            "query": [],
+                            "raw": "{{baseUrl}}\/api\/v1\/quiz\/lifelines\/:lifeline",
+                            "variable": [
+                                {
+                                    "id": "lifeline",
+                                    "key": "lifeline",
+                                    "value": "fifty-fifty",
+                                    "description": "The lifeline."
+                                }
+                            ]
+                        },
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application\/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application\/json"
+                            }
+                        ],
+                        "body": null,
+                        "description": "Uses one lifeline. Available lifelines:\n\n- `fifty-fifty` \u2014 returns `hidden_option_ids`: two wrong options to hide.\n- `extra-time` \u2014 adds 10 seconds to the current question and returns\n  the new `remaining_seconds`.\n- `skip` \u2014 moves to the next question without a point; the response is\n  the same as for an answer. Skipping the last question completes the quiz.\n\nErrors are returned using machine-readable codes in the `error` field:\n\n- `no_active_quiz` \u2014 No active quiz exists.\n- `question_expired` \u2014 The current question's deadline has expired.\n- `lifeline_already_used` \u2014 The requested lifeline has already been used."
+                    },
+                    "response": []
+                }
+            ]
+        }
+    ],
+    "auth": {
+        "type": "bearer",
+        "bearer": [
+            {
+                "key": "Authorization",
+                "type": "string"
+            }
+        ]
+    }
+}

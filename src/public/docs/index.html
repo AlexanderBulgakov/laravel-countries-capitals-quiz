@@ -1,0 +1,2056 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <title>Countries & Capitals Quiz API</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../docs/css/theme-default.style.css" media="screen">
+    <link rel="stylesheet" href="../docs/css/theme-default.print.css" media="print">
+
+    <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.10/lodash.min.js"></script>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/@highlightjs/cdn-assets@11.6.0/styles/obsidian.min.css">
+    <script src="https://unpkg.com/@highlightjs/cdn-assets@11.6.0/highlight.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jets/0.14.1/jets.min.js"></script>
+
+    <style id="language-style">
+        /* starts out as display none and is replaced with js later  */
+                    body .content .bash-example code { display: none; }
+                    body .content .javascript-example code { display: none; }
+            </style>
+
+    <script>
+        var tryItOutBaseUrl = "http://localhost";
+        var useCsrf = Boolean();
+        var csrfUrl = "/sanctum/csrf-cookie";
+    </script>
+    <script src="../docs/js/tryitout-5.11.0.js"></script>
+
+    <script src="../docs/js/theme-default-5.11.0.js"></script>
+
+</head>
+
+<body data-languages="[&quot;bash&quot;,&quot;javascript&quot;]">
+
+<a href="#" id="nav-button">
+    <span>
+        MENU
+        <img src="../docs/images/navbar.png" alt="navbar-image"/>
+    </span>
+</a>
+<div class="tocify-wrapper">
+    
+            <div class="lang-selector">
+                                            <button type="button" class="lang-button" data-language-name="bash">bash</button>
+                                            <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
+                    </div>
+    
+    <div class="search">
+        <input type="text" class="search" id="input-search" placeholder="Search">
+    </div>
+
+    <div id="toc">
+                    <ul id="tocify-header-introduction" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="introduction">
+                    <a href="#introduction">Introduction</a>
+                </li>
+                            </ul>
+                    <ul id="tocify-header-authenticating-requests" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="authenticating-requests">
+                    <a href="#authenticating-requests">Authenticating requests</a>
+                </li>
+                            </ul>
+                    <ul id="tocify-header-authentication" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="authentication">
+                    <a href="#authentication">Authentication</a>
+                </li>
+                                    <ul id="tocify-subheader-authentication" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="authentication-POSTapi-v1-tokens">
+                                <a href="#authentication-POSTapi-v1-tokens">Issue a token</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="authentication-DELETEapi-v1-tokens-current">
+                                <a href="#authentication-DELETEapi-v1-tokens-current">Revoke the current token</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="authentication-GETapi-v1-me">
+                                <a href="#authentication-GETapi-v1-me">Get the current user</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-countries" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="countries">
+                    <a href="#countries">Countries</a>
+                </li>
+                                    <ul id="tocify-subheader-countries" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="countries-GETapi-v1-countries--id-">
+                                <a href="#countries-GETapi-v1-countries--id-">Get country details</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="countries-GETapi-v1-countries">
+                                <a href="#countries-GETapi-v1-countries">List countries</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-leaderboard" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="leaderboard">
+                    <a href="#leaderboard">Leaderboard</a>
+                </li>
+                                    <ul id="tocify-subheader-leaderboard" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="leaderboard-GETapi-v1-leaderboard">
+                                <a href="#leaderboard-GETapi-v1-leaderboard">Get leaderboard rankings</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+                    <ul id="tocify-header-quiz" class="tocify-header">
+                <li class="tocify-item level-1" data-unique="quiz">
+                    <a href="#quiz">Quiz</a>
+                </li>
+                                    <ul id="tocify-subheader-quiz" class="tocify-subheader">
+                                                    <li class="tocify-item level-2" data-unique="quiz-POSTapi-v1-quiz">
+                                <a href="#quiz-POSTapi-v1-quiz">Start a new quiz</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="quiz-GETapi-v1-quiz">
+                                <a href="#quiz-GETapi-v1-quiz">Get the current quiz state</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="quiz-POSTapi-v1-quiz-answer">
+                                <a href="#quiz-POSTapi-v1-quiz-answer">Submit quiz answer</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="quiz-POSTapi-v1-quiz-lifelines--lifeline-">
+                                <a href="#quiz-POSTapi-v1-quiz-lifelines--lifeline-">Use a lifeline</a>
+                            </li>
+                                                                        </ul>
+                            </ul>
+            </div>
+
+    <ul class="toc-footer" id="toc-footer">
+                    <li style="padding-bottom: 5px;"><a href="../docs/collection.json">View Postman collection</a></li>
+                            <li style="padding-bottom: 5px;"><a href="../docs/openapi.yaml">View OpenAPI spec</a></li>
+                <li><a href="http://github.com/knuckleswtf/scribe">Documentation powered by Scribe ✍</a></li>
+    </ul>
+
+    <ul class="toc-footer" id="last-updated">
+        <li>Last updated: November 30, 2026</li>
+    </ul>
+</div>
+
+<div class="page-wrapper">
+    <div class="dark-box"></div>
+    <div class="content">
+        <h1 id="introduction">Introduction</h1>
+<p>REST API for a country &amp; capital guessing game: quiz with lifelines, global leaderboard, country catalogue with live capital weather.</p>
+<aside>
+    <strong>Base URL</strong>: <code>http://localhost</code>
+</aside>
+<p>All endpoints are versioned under <code>/api/v1</code>. Requests and responses are JSON.</p>
+<p><strong>Authentication.</strong> Get a token via <code>POST /api/v1/tokens</code> and send it as
+<code>Authorization: Bearer {token}</code>. Countries and leaderboard are public;
+the quiz requires a token.</p>
+<p><strong>Errors.</strong> Every error response has a <code>message</code> field. Quiz lifeline
+errors also have a machine-readable <code>error</code> code.</p>
+<p><strong>Rate limits.</strong> 120 requests/min overall, 60/min for quiz endpoints,
+5/min for token requests. Exceeding a limit returns <code>429</code> with a
+<code>Retry-After</code> header.</p>
+
+        <h1 id="authenticating-requests">Authenticating requests</h1>
+<p>To authenticate requests, include an <strong><code>Authorization</code></strong> header with the value <strong><code>"Bearer {YOUR_AUTH_KEY}"</code></strong>.</p>
+<p>All authenticated endpoints are marked with a <code>requires authentication</code> badge in the documentation below.</p>
+<p>Get a token via POST /api/v1/tokens.</p>
+
+        <h1 id="authentication">Authentication</h1>
+
+    <p>Issue and revoke personal access tokens.</p>
+
+                                <h2 id="authentication-POSTapi-v1-tokens">Issue a token</h2>
+
+<p>
+</p>
+
+<p>Exchanges email and password for a personal access token. The plain-text
+token is returned only once — store it on the client.</p>
+
+<span id="example-requests-POSTapi-v1-tokens">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/tokens" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"email\": \"gbailey@example.net\",
+    \"password\": \"+-0pBNvYgxwmi\\/#iw\",
+    \"device_name\": \"u\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/tokens"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "email": "gbailey@example.net",
+    "password": "+-0pBNvYgxwmi\/#iw",
+    "device_name": "u"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-tokens">
+</span>
+<span id="execution-results-POSTapi-v1-tokens" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-tokens"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-tokens"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-tokens" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-tokens">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-tokens" data-method="POST"
+      data-path="api/v1/tokens"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-tokens', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-tokens"
+                    onclick="tryItOut('POSTapi-v1-tokens');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-tokens"
+                    onclick="cancelTryOut('POSTapi-v1-tokens');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-tokens"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/tokens</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-tokens"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-tokens"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>email</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="email"                data-endpoint="POSTapi-v1-tokens"
+               value="gbailey@example.net"
+               data-component="body">
+    <br>
+<p>Must be a valid email address. Must not be greater than 255 characters. Example: <code>gbailey@example.net</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>password</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="password"                data-endpoint="POSTapi-v1-tokens"
+               value="+-0pBNvYgxwmi/#iw"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters. Example: <code>+-0pBNvYgxwmi/#iw</code></p>
+        </div>
+                <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>device_name</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="device_name"                data-endpoint="POSTapi-v1-tokens"
+               value="u"
+               data-component="body">
+    <br>
+<p>Must not be greater than 255 characters. Example: <code>u</code></p>
+        </div>
+        </form>
+
+                    <h2 id="authentication-DELETEapi-v1-tokens-current">Revoke the current token</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Deletes the token used for this request. Other tokens of the user stay valid.</p>
+
+<span id="example-requests-DELETEapi-v1-tokens-current">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://localhost/api/v1/tokens/current" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/tokens/current"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-v1-tokens-current">
+</span>
+<span id="execution-results-DELETEapi-v1-tokens-current" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-v1-tokens-current"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-v1-tokens-current"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-v1-tokens-current" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-v1-tokens-current">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-v1-tokens-current" data-method="DELETE"
+      data-path="api/v1/tokens/current"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-v1-tokens-current', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-v1-tokens-current"
+                    onclick="tryItOut('DELETEapi-v1-tokens-current');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-v1-tokens-current"
+                    onclick="cancelTryOut('DELETEapi-v1-tokens-current');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-v1-tokens-current"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/v1/tokens/current</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="DELETEapi-v1-tokens-current"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-v1-tokens-current"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-v1-tokens-current"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="authentication-GETapi-v1-me">Get the current user</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Returns the profile information of the currently authenticated user.</p>
+
+<span id="example-requests-GETapi-v1-me">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/me" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/me"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-me">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-me" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-me"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-me"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-me" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-me">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-me" data-method="GET"
+      data-path="api/v1/me"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-me', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-me"
+                    onclick="tryItOut('GETapi-v1-me');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-me"
+                    onclick="cancelTryOut('GETapi-v1-me');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-me"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/me</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-me"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-me"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-me"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                <h1 id="countries">Countries</h1>
+
+    <p>Provides endpoints for retrieving the list of available countries and their details.</p>
+
+                                <h2 id="countries-GETapi-v1-countries--id-">Get country details</h2>
+
+<p>
+</p>
+
+<p>Returns detailed information about a specific country,
+including its region, subregion, languages, population,
+area, density, memberships and weather for capitals.</p>
+
+<span id="example-requests-GETapi-v1-countries--id-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/countries/2" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/countries/2"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-countries--id-">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 120
+x-ratelimit-remaining: 116
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: {
+        &quot;id&quot;: 2,
+        &quot;cca3&quot;: &quot;AFG&quot;,
+        &quot;name&quot;: &quot;Afghanistan&quot;,
+        &quot;official_name&quot;: &quot;Islamic Republic of Afghanistan&quot;,
+        &quot;region&quot;: &quot;Asia&quot;,
+        &quot;subregion&quot;: &quot;Southern Asia&quot;,
+        &quot;description&quot;: &quot;Afghanistan is a landlocked country in South and Central Asia, crossed by the Hindu Kush range.&quot;,
+        &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/af.svg&quot;,
+        &quot;population&quot;: 43844000,
+        &quot;area_km2&quot;: 652230,
+        &quot;density&quot;: 67.22,
+        &quot;sovereign&quot;: true,
+        &quot;languages&quot;: [
+            &quot;Dari&quot;,
+            &quot;Pashto&quot;,
+            &quot;Turkmen&quot;
+        ],
+        &quot;memberships&quot;: [
+            &quot;un&quot;
+        ],
+        &quot;capitals&quot;: [
+            {
+                &quot;name&quot;: &quot;Kabul&quot;,
+                &quot;lat&quot;: 34.52,
+                &quot;lng&quot;: 69.18,
+                &quot;weather&quot;: {
+                    &quot;temperature_c&quot;: 3.3,
+                    &quot;wind_speed_kmh&quot;: 6.9,
+                    &quot;condition&quot;: {
+                        &quot;code&quot;: 1,
+                        &quot;label&quot;: &quot;Mainly clear&quot;
+                    },
+                    &quot;is_day&quot;: false,
+                    &quot;observed_at&quot;: &quot;2026-11-30T01:00:00+00:00&quot;,
+                    &quot;is_stale&quot;: false
+                }
+            }
+        ]
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-countries--id-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-countries--id-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-countries--id-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-countries--id-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-countries--id-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-countries--id-" data-method="GET"
+      data-path="api/v1/countries/{id}"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-countries--id-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-countries--id-"
+                    onclick="tryItOut('GETapi-v1-countries--id-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-countries--id-"
+                    onclick="cancelTryOut('GETapi-v1-countries--id-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-countries--id-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/countries/{id}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-countries--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-countries--id-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="id"                data-endpoint="GETapi-v1-countries--id-"
+               value="2"
+               data-component="url">
+    <br>
+<p>The ID of the country. Example: <code>2</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="countries-GETapi-v1-countries">List countries</h2>
+
+<p>
+</p>
+
+<p>Returns a paginated collection of available countries, displaying 21 countries per page.
+Supports filtering by the following criteria: Region, Subregion, Language,
+Sovereign status, Population, Area, Density, and Memberships.
+Sorted by common name.</p>
+
+<span id="example-requests-GETapi-v1-countries">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/countries" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/countries"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-countries">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 120
+x-ratelimit-remaining: 115
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;id&quot;: 1,
+            &quot;cca3&quot;: &quot;&quot;,
+            &quot;name&quot;: &quot;Abkhazia&quot;,
+            &quot;region&quot;: &quot;Asia&quot;,
+            &quot;subregion&quot;: &quot;Western Asia&quot;,
+            &quot;flag_url&quot;: &quot;&quot;,
+            &quot;capitals&quot;: [
+                &quot;Sukhumi&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 2,
+            &quot;cca3&quot;: &quot;AFG&quot;,
+            &quot;name&quot;: &quot;Afghanistan&quot;,
+            &quot;region&quot;: &quot;Asia&quot;,
+            &quot;subregion&quot;: &quot;Southern Asia&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/af.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Kabul&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 3,
+            &quot;cca3&quot;: &quot;ALB&quot;,
+            &quot;name&quot;: &quot;Albania&quot;,
+            &quot;region&quot;: &quot;Europe&quot;,
+            &quot;subregion&quot;: &quot;Southeast Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/al.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Tirana&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 4,
+            &quot;cca3&quot;: &quot;DZA&quot;,
+            &quot;name&quot;: &quot;Algeria&quot;,
+            &quot;region&quot;: &quot;Africa&quot;,
+            &quot;subregion&quot;: &quot;Northern Africa&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/dz.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Algiers&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 5,
+            &quot;cca3&quot;: &quot;ASM&quot;,
+            &quot;name&quot;: &quot;American Samoa&quot;,
+            &quot;region&quot;: &quot;Oceania&quot;,
+            &quot;subregion&quot;: &quot;Polynesia&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/as.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Pago Pago&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 6,
+            &quot;cca3&quot;: &quot;AND&quot;,
+            &quot;name&quot;: &quot;Andorra&quot;,
+            &quot;region&quot;: &quot;Europe&quot;,
+            &quot;subregion&quot;: &quot;Southern Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ad.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Andorra la Vella&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 7,
+            &quot;cca3&quot;: &quot;AGO&quot;,
+            &quot;name&quot;: &quot;Angola&quot;,
+            &quot;region&quot;: &quot;Africa&quot;,
+            &quot;subregion&quot;: &quot;Middle Africa&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ao.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Luanda&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 8,
+            &quot;cca3&quot;: &quot;AIA&quot;,
+            &quot;name&quot;: &quot;Anguilla&quot;,
+            &quot;region&quot;: &quot;Americas&quot;,
+            &quot;subregion&quot;: &quot;Caribbean&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ai.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;The Valley&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 302,
+            &quot;cca3&quot;: &quot;ATA&quot;,
+            &quot;name&quot;: &quot;Antarctica&quot;,
+            &quot;region&quot;: &quot;Antarctic&quot;,
+            &quot;subregion&quot;: null,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/aq.svg&quot;,
+            &quot;capitals&quot;: []
+        },
+        {
+            &quot;id&quot;: 10,
+            &quot;cca3&quot;: &quot;ATG&quot;,
+            &quot;name&quot;: &quot;Antigua and Barbuda&quot;,
+            &quot;region&quot;: &quot;Americas&quot;,
+            &quot;subregion&quot;: &quot;Caribbean&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ag.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Saint John&#039;s&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 11,
+            &quot;cca3&quot;: &quot;ARG&quot;,
+            &quot;name&quot;: &quot;Argentina&quot;,
+            &quot;region&quot;: &quot;Americas&quot;,
+            &quot;subregion&quot;: &quot;South America&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/ar.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Buenos Aires&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 12,
+            &quot;cca3&quot;: &quot;ARM&quot;,
+            &quot;name&quot;: &quot;Armenia&quot;,
+            &quot;region&quot;: &quot;Asia&quot;,
+            &quot;subregion&quot;: &quot;Western Asia&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/am.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Yerevan&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 13,
+            &quot;cca3&quot;: &quot;ABW&quot;,
+            &quot;name&quot;: &quot;Aruba&quot;,
+            &quot;region&quot;: &quot;Americas&quot;,
+            &quot;subregion&quot;: &quot;Caribbean&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/aw.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Oranjestad&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 14,
+            &quot;cca3&quot;: &quot;AUS&quot;,
+            &quot;name&quot;: &quot;Australia&quot;,
+            &quot;region&quot;: &quot;Oceania&quot;,
+            &quot;subregion&quot;: &quot;Australia and New Zealand&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/au.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Canberra&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 15,
+            &quot;cca3&quot;: &quot;AUT&quot;,
+            &quot;name&quot;: &quot;Austria&quot;,
+            &quot;region&quot;: &quot;Europe&quot;,
+            &quot;subregion&quot;: &quot;Central Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/at.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Vienna&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 16,
+            &quot;cca3&quot;: &quot;AZE&quot;,
+            &quot;name&quot;: &quot;Azerbaijan&quot;,
+            &quot;region&quot;: &quot;Asia&quot;,
+            &quot;subregion&quot;: &quot;Western Asia&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/az.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Baku&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 17,
+            &quot;cca3&quot;: &quot;BHS&quot;,
+            &quot;name&quot;: &quot;Bahamas&quot;,
+            &quot;region&quot;: &quot;Americas&quot;,
+            &quot;subregion&quot;: &quot;Caribbean&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/bs.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Nassau&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 18,
+            &quot;cca3&quot;: &quot;BHR&quot;,
+            &quot;name&quot;: &quot;Bahrain&quot;,
+            &quot;region&quot;: &quot;Asia&quot;,
+            &quot;subregion&quot;: &quot;Western Asia&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/bh.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Manama&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 19,
+            &quot;cca3&quot;: &quot;BGD&quot;,
+            &quot;name&quot;: &quot;Bangladesh&quot;,
+            &quot;region&quot;: &quot;Asia&quot;,
+            &quot;subregion&quot;: &quot;Southern Asia&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/bd.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Dhaka&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 20,
+            &quot;cca3&quot;: &quot;BRB&quot;,
+            &quot;name&quot;: &quot;Barbados&quot;,
+            &quot;region&quot;: &quot;Americas&quot;,
+            &quot;subregion&quot;: &quot;Caribbean&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/bb.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Bridgetown&quot;
+            ]
+        },
+        {
+            &quot;id&quot;: 21,
+            &quot;cca3&quot;: &quot;BLR&quot;,
+            &quot;name&quot;: &quot;Belarus&quot;,
+            &quot;region&quot;: &quot;Europe&quot;,
+            &quot;subregion&quot;: &quot;Eastern Europe&quot;,
+            &quot;flag_url&quot;: &quot;https://flags.restcountries.com/v5/svg/by.svg&quot;,
+            &quot;capitals&quot;: [
+                &quot;Minsk&quot;
+            ]
+        }
+    ],
+    &quot;links&quot;: {
+        &quot;first&quot;: &quot;http://localhost/api/v1/countries?page=1&quot;,
+        &quot;last&quot;: &quot;http://localhost/api/v1/countries?page=13&quot;,
+        &quot;prev&quot;: null,
+        &quot;next&quot;: &quot;http://localhost/api/v1/countries?page=2&quot;
+    },
+    &quot;meta&quot;: {
+        &quot;current_page&quot;: 1,
+        &quot;from&quot;: 1,
+        &quot;last_page&quot;: 13,
+        &quot;links&quot;: [
+            {
+                &quot;url&quot;: null,
+                &quot;label&quot;: &quot;&amp;laquo; Previous&quot;,
+                &quot;page&quot;: null,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=1&quot;,
+                &quot;label&quot;: &quot;1&quot;,
+                &quot;page&quot;: 1,
+                &quot;active&quot;: true
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=2&quot;,
+                &quot;label&quot;: &quot;2&quot;,
+                &quot;page&quot;: 2,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=3&quot;,
+                &quot;label&quot;: &quot;3&quot;,
+                &quot;page&quot;: 3,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=4&quot;,
+                &quot;label&quot;: &quot;4&quot;,
+                &quot;page&quot;: 4,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=5&quot;,
+                &quot;label&quot;: &quot;5&quot;,
+                &quot;page&quot;: 5,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=6&quot;,
+                &quot;label&quot;: &quot;6&quot;,
+                &quot;page&quot;: 6,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=7&quot;,
+                &quot;label&quot;: &quot;7&quot;,
+                &quot;page&quot;: 7,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=8&quot;,
+                &quot;label&quot;: &quot;8&quot;,
+                &quot;page&quot;: 8,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=9&quot;,
+                &quot;label&quot;: &quot;9&quot;,
+                &quot;page&quot;: 9,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=10&quot;,
+                &quot;label&quot;: &quot;10&quot;,
+                &quot;page&quot;: 10,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=11&quot;,
+                &quot;label&quot;: &quot;11&quot;,
+                &quot;page&quot;: 11,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=12&quot;,
+                &quot;label&quot;: &quot;12&quot;,
+                &quot;page&quot;: 12,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=13&quot;,
+                &quot;label&quot;: &quot;13&quot;,
+                &quot;page&quot;: 13,
+                &quot;active&quot;: false
+            },
+            {
+                &quot;url&quot;: &quot;http://localhost/api/v1/countries?page=2&quot;,
+                &quot;label&quot;: &quot;Next &amp;raquo;&quot;,
+                &quot;page&quot;: 2,
+                &quot;active&quot;: false
+            }
+        ],
+        &quot;path&quot;: &quot;http://localhost/api/v1/countries&quot;,
+        &quot;per_page&quot;: 21,
+        &quot;to&quot;: 21,
+        &quot;total&quot;: 254
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-countries" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-countries"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-countries"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-countries" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-countries">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-countries" data-method="GET"
+      data-path="api/v1/countries"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-countries', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-countries"
+                    onclick="tryItOut('GETapi-v1-countries');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-countries"
+                    onclick="cancelTryOut('GETapi-v1-countries');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-countries"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/countries</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-countries"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-countries"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                <h1 id="leaderboard">Leaderboard</h1>
+
+    <p>Global ranking of players by completed quizzes.</p>
+
+                                <h2 id="leaderboard-GETapi-v1-leaderboard">Get leaderboard rankings</h2>
+
+<p>
+</p>
+
+<p>Returns users ranked in the top 100 places by the number
+of completed quizzes. Users with the same count share
+a rank, so the list may contain more than 100 entries.</p>
+<p>If the request has a valid token, <code>me</code> contains the current
+user's position — even if they are already in the list.
+<code>me</code> is <code>null</code> without a token or when the user has no completed
+quizzes yet.</p>
+
+<span id="example-requests-GETapi-v1-leaderboard">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/leaderboard" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/leaderboard"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-leaderboard">
+            <blockquote>
+            <p>Example response (200):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+x-ratelimit-limit: 120
+x-ratelimit-remaining: 114
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;data&quot;: [
+        {
+            &quot;user&quot;: {
+                &quot;id&quot;: 2,
+                &quot;name&quot;: &quot;test&quot;
+            },
+            &quot;completed_count&quot;: 6,
+            &quot;rank&quot;: 1
+        },
+        {
+            &quot;user&quot;: {
+                &quot;id&quot;: 1,
+                &quot;name&quot;: &quot;Admin&quot;
+            },
+            &quot;completed_count&quot;: 3,
+            &quot;rank&quot;: 2
+        },
+        {
+            &quot;user&quot;: {
+                &quot;id&quot;: 4,
+                &quot;name&quot;: &quot;test3&quot;
+            },
+            &quot;completed_count&quot;: 2,
+            &quot;rank&quot;: 3
+        },
+        {
+            &quot;user&quot;: {
+                &quot;id&quot;: 3,
+                &quot;name&quot;: &quot;test2&quot;
+            },
+            &quot;completed_count&quot;: 1,
+            &quot;rank&quot;: 4
+        }
+    ],
+    &quot;me&quot;: null
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-leaderboard" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-leaderboard"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-leaderboard"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-leaderboard" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-leaderboard">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-leaderboard" data-method="GET"
+      data-path="api/v1/leaderboard"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-leaderboard', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-leaderboard"
+                    onclick="tryItOut('GETapi-v1-leaderboard');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-leaderboard"
+                    onclick="cancelTryOut('GETapi-v1-leaderboard');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-leaderboard"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/leaderboard</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-leaderboard"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-leaderboard"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                <h1 id="quiz">Quiz</h1>
+
+    <p>A quiz is 10 questions in a row. Each question has a 16-second timer;
+a wrong answer or a timeout ends the attempt immediately. Each lifeline
+can be used once per attempt. Completed attempts (all 10 questions)
+count towards the leaderboard.</p>
+<p>Only one request per user is processed at a time: a concurrent
+request to start, answer or use a lifeline gets <code>409</code> with
+"Another quiz request is in progress."</p>
+
+                                <h2 id="quiz-POSTapi-v1-quiz">Start a new quiz</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Starts a new quiz for the authenticated user. If the
+user already has a quiz in progress, the request is
+rejected with an error and the message "A quiz is already in progress."
+An expired quiz with unanswered questions does not
+prevent the user from starting a new quiz.</p>
+
+<span id="example-requests-POSTapi-v1-quiz">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/quiz" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"mode\": \"capital-countries\"
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/quiz"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "mode": "capital-countries"
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-quiz">
+</span>
+<span id="execution-results-POSTapi-v1-quiz" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-quiz"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-quiz"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-quiz" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-quiz">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-quiz" data-method="POST"
+      data-path="api/v1/quiz"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-quiz', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-quiz"
+                    onclick="tryItOut('POSTapi-v1-quiz');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-quiz"
+                    onclick="cancelTryOut('POSTapi-v1-quiz');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-quiz"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/quiz</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-quiz"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-quiz"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-quiz"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>mode</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="mode"                data-endpoint="POSTapi-v1-quiz"
+               value="capital-countries"
+               data-component="body">
+    <br>
+<p>Example: <code>capital-countries</code></p>
+Must be one of:
+<ul style="list-style-type: square;"><li><code>country-capitals</code></li> <li><code>capital-countries</code></li></ul>
+        </div>
+        </form>
+
+                    <h2 id="quiz-GETapi-v1-quiz">Get the current quiz state</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Returns the current question, score, timer and used lifelines
+of the authenticated user's active quiz. If no quiz is currently in
+progress, the request returns an error with the message "No quiz in progress."</p>
+<p>If the time for the current question has run out,
+the question is still returned with
+<code>remaining_seconds: 0</code> — submit an answer to record the
+timeout.</p>
+
+<span id="example-requests-GETapi-v1-quiz">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://localhost/api/v1/quiz" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/quiz"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-v1-quiz">
+            <blockquote>
+            <p>Example response (401):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-v1-quiz" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-v1-quiz"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-v1-quiz"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-v1-quiz" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-v1-quiz">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-v1-quiz" data-method="GET"
+      data-path="api/v1/quiz"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-v1-quiz', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-v1-quiz"
+                    onclick="tryItOut('GETapi-v1-quiz');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-v1-quiz"
+                    onclick="cancelTryOut('GETapi-v1-quiz');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-v1-quiz"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/v1/quiz</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="GETapi-v1-quiz"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-v1-quiz"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-v1-quiz"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        </form>
+
+                    <h2 id="quiz-POSTapi-v1-quiz-answer">Submit quiz answer</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Submits an answer to the current question. If no quiz
+is currently in progress, the request returns an
+error with the message "No quiz in progress."</p>
+<p>Send <code>option_id: null</code> when the timer runs out on the
+client. Sent before the deadline, it counts as a wrong answer.</p>
+<p>An incorrect answer or an answer submitted after the deadline
+ends the quiz attempt. Any answer submitted after the deadline
+is treated as a timeout, even if the selected option is correct.</p>
+<p>The response contains either <code>next_question</code> (if the quiz
+continues) or <code>finished: true</code> together with <code>outcome</code> (if the attempt has ended).</p>
+
+<span id="example-requests-POSTapi-v1-quiz-answer">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/quiz/answer" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json" \
+    --data "{
+    \"option_id\": 16
+}"
+</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/quiz/answer"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+let body = {
+    "option_id": 16
+};
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-quiz-answer">
+</span>
+<span id="execution-results-POSTapi-v1-quiz-answer" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-quiz-answer"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-quiz-answer"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-quiz-answer" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-quiz-answer">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-quiz-answer" data-method="POST"
+      data-path="api/v1/quiz/answer"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-quiz-answer', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-quiz-answer"
+                    onclick="tryItOut('POSTapi-v1-quiz-answer');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-quiz-answer"
+                    onclick="cancelTryOut('POSTapi-v1-quiz-answer');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-quiz-answer"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/quiz/answer</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-quiz-answer"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-quiz-answer"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-quiz-answer"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>option_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+<i>optional</i> &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="option_id"                data-endpoint="POSTapi-v1-quiz-answer"
+               value="16"
+               data-component="body">
+    <br>
+<p>Example: <code>16</code></p>
+        </div>
+        </form>
+
+                    <h2 id="quiz-POSTapi-v1-quiz-lifelines--lifeline-">Use a lifeline</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Uses one lifeline. Available lifelines:</p>
+<ul>
+<li><code>fifty-fifty</code> — returns <code>hidden_option_ids</code>: two wrong options to hide.</li>
+<li><code>extra-time</code> — adds 10 seconds to the current question and returns
+the new <code>remaining_seconds</code>.</li>
+<li><code>skip</code> — moves to the next question without a point; the response is
+the same as for an answer. Skipping the last question completes the quiz.</li>
+</ul>
+<p>Errors are returned using machine-readable codes in the <code>error</code> field:</p>
+<ul>
+<li><code>no_active_quiz</code> — No active quiz exists.</li>
+<li><code>question_expired</code> — The current question's deadline has expired.</li>
+<li><code>lifeline_already_used</code> — The requested lifeline has already been used.</li>
+</ul>
+
+<span id="example-requests-POSTapi-v1-quiz-lifelines--lifeline-">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://localhost/api/v1/quiz/lifelines/fifty-fifty" \
+    --header "Authorization: Bearer {YOUR_AUTH_KEY}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://localhost/api/v1/quiz/lifelines/fifty-fifty"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_AUTH_KEY}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "POST",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-v1-quiz-lifelines--lifeline-">
+</span>
+<span id="execution-results-POSTapi-v1-quiz-lifelines--lifeline-" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-v1-quiz-lifelines--lifeline-"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-v1-quiz-lifelines--lifeline-"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-v1-quiz-lifelines--lifeline-" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-v1-quiz-lifelines--lifeline-">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-v1-quiz-lifelines--lifeline-" data-method="POST"
+      data-path="api/v1/quiz/lifelines/{lifeline}"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-v1-quiz-lifelines--lifeline-', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-v1-quiz-lifelines--lifeline-"
+                    onclick="tryItOut('POSTapi-v1-quiz-lifelines--lifeline-');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-v1-quiz-lifelines--lifeline-"
+                    onclick="cancelTryOut('POSTapi-v1-quiz-lifelines--lifeline-');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-v1-quiz-lifelines--lifeline-"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/v1/quiz/lifelines/{lifeline}</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-v1-quiz-lifelines--lifeline-"
+               value="Bearer {YOUR_AUTH_KEY}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_AUTH_KEY}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-v1-quiz-lifelines--lifeline-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-v1-quiz-lifelines--lifeline-"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>lifeline</code></b>&nbsp;&nbsp;
+<small>string</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="lifeline"                data-endpoint="POSTapi-v1-quiz-lifelines--lifeline-"
+               value="fifty-fifty"
+               data-component="url">
+    <br>
+<p>The lifeline. Example: <code>fifty-fifty</code></p>
+            </div>
+                    </form>
+
+            
+
+        
+    </div>
+    <div class="dark-box">
+                    <div class="lang-selector">
+                                                        <button type="button" class="lang-button" data-language-name="bash">bash</button>
+                                                        <button type="button" class="lang-button" data-language-name="javascript">javascript</button>
+                            </div>
+            </div>
+</div>
+</body>
+</html>
