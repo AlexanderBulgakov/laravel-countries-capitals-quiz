@@ -33,9 +33,9 @@ class QuizController extends Controller
         return view('quiz.play', [
             ...$this->presenter->present($question),
             'remainingSeconds' => $quizSession->remainingSeconds(),
-            // Loader compensates for REVEAL_DELAY_SECONDS (see QuizSession)
-            // only on the very first reveal — on resume that delay has already
-            // played out before the page reload.
+            // The loader covers the 1 hidden second included in DURATION_SECONDS
+            // (see QuizSession) — only on the very first reveal; on resume that
+            // second has already played out before the page reload.
             'showLoader' => ! $resuming,
             'score' => $quizSession->score(),
             'questionNumber' => $quizSession->questionNumber(),
