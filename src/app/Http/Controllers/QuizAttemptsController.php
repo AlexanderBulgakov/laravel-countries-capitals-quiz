@@ -7,12 +7,13 @@ use App\Enums\QuizOutcome;
 use App\Models\Country;
 use App\Models\QuizAnswer;
 use App\Models\QuizAttempt;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class QuizAttemptsController extends Controller
 {
-    public function attempts(Request $request)
+    public function attempts(Request $request): View
     {
         $userId = Auth::id();
         $mode = $request->enum('mode', QuizMode::class);
@@ -33,7 +34,7 @@ class QuizAttemptsController extends Controller
         ]);
     }
 
-    public function show(QuizAttempt $attempt)
+    public function show(QuizAttempt $attempt): View
     {
         $attempt->load('answers');
         $countryIds = $attempt->answers

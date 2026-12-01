@@ -30,6 +30,8 @@ class Capital extends Model
 
     /**
      * The country this capital belongs to.
+     *
+     * @return BelongsTo<Country, $this>
      */
     public function country(): BelongsTo
     {

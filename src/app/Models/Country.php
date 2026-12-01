@@ -64,6 +64,8 @@ class Country extends Model
 
     /**
      * The capitals belonging to this country (can be more than one — see Capital).
+     *
+     * @return HasMany<Capital, $this>
      */
     public function capitals(): HasMany
     {

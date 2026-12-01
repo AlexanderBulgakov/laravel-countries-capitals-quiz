@@ -230,6 +230,9 @@ class QuizSession
         );
     }
 
+    /**
+     * @return list<int> option ids the client should hide
+     */
     public function hiddenOptionIds(): array
     {
         return data_get($this->store->get(), 'pending.hidden_option_ids', []);
