@@ -14,6 +14,40 @@ use App\Services\Quiz\State\QuizStateStore;
 /**
  * Tracks an in-progress quiz attempt in a QuizStateStore (session for web, cache for API).
  * Works for both unauthenticated and authenticated users.
+ *
+ * @phpstan-type Pending array{
+ *     target_country_id: int,
+ *     option_country_ids: list<int>,
+ *     question_started_at: int,
+ *     lifelines: list<string>,
+ *     hidden_option_ids: list<int>,
+ *     extra_seconds: int,
+ * }
+ * @phpstan-type Answer array{
+ *     question_number: int,
+ *     target_country_id: int,
+ *     chosen_country_id: int|null,
+ *     option_country_ids: list<int>,
+ *     lifelines: list<string>,
+ * }
+ * @phpstan-type LastResult array{
+ *     mode: string,
+ *     outcome: string,
+ *     score: int,
+ *     stopped_at_question: int,
+ *     money: int,
+ * }
+ * @phpstan-type State array{
+ *     mode: string,
+ *     total_questions: int,
+ *     question_number: int,
+ *     score: int,
+ *     used_country_ids: list<int>,
+ *     pending: Pending|null,
+ *     answers: list<Answer>,
+ *     last_result?: LastResult,
+ *     used_lifelines: list<string>,
+ * }
  */
 class QuizSession
 {
@@ -51,7 +85,7 @@ class QuizSession
 
     public function current(): ?GeneratedQuestion
     {
-        $state = $this->store->get();
+        $state = $this->state();
 
         // No state at all → never started a quiz. State present but no
         // 'pending' → the previous attempt already finished (pending gets
@@ -69,14 +103,14 @@ class QuizSession
 
     public function isInProgress(): bool
     {
-        $pending = data_get($this->store->get(), 'pending');
+        $pending = data_get($this->state(), 'pending');
 
         return $pending !== null && ! $this->isExpired($pending);
     }
 
     public function submitAnswer(?int $selectedCountryId): AnswerResult
     {
-        $state = $this->store->get();
+        $state = $this->state();
         $pending = $state['pending'];
 
         $expired = $this->isExpired($pending);
@@ -101,6 +135,11 @@ class QuizSession
         return $this->advance($state, $pending, $state['score'] + 1, correct: true);
     }
 
+    /**
+     * @param  State  $state
+     * @param  Pending  $pending
+     * @return State
+     */
     private function recordAnswer(array $state, array $pending, ?int $chosenCountryId): array
     {
         $state['answers'][] = [
@@ -108,7 +147,7 @@ class QuizSession
             'target_country_id' => $pending['target_country_id'],
             'chosen_country_id' => $chosenCountryId,
             'option_country_ids' => $pending['option_country_ids'],
-            'lifelines' => $pending['lifelines'] ?? [],
+            'lifelines' => $pending['lifelines'],
         ];
 
         return $state;
@@ -117,6 +156,9 @@ class QuizSession
     /**
      * Moves past the current question: finishes the attempt after the last one,
      * otherwise serves the next. Shared by answering and skipping.
+     *
+     * @param  State  $state
+     * @param  Pending  $pending
      */
     private function advance(array $state, array $pending, int $score, bool $correct): AnswerResult
     {
@@ -132,6 +174,10 @@ class QuizSession
         return $this->continueAttempt($state, $pending, $score, $correct);
     }
 
+    /**
+     * @param  State  $state
+     * @param  Pending  $pending
+     */
     private function finishAttempt(array $state, array $pending, QuizOutcome $outcome, bool $correct): AnswerResult
     {
         $this->store->put([
@@ -159,6 +205,10 @@ class QuizSession
         );
     }
 
+    /**
+     * @param  State  $state
+     * @param  Pending  $pending
+     */
     private function continueAttempt(array $state, array $pending, int $score, bool $correct): AnswerResult
     {
         $mode = QuizMode::from($state['mode']);
@@ -187,22 +237,25 @@ class QuizSession
 
     public function remainingSeconds(): int
     {
-        return max(0, $this->secondsLeft(data_get($this->store->get(), 'pending')));
+        return max(0, $this->secondsLeft(data_get($this->state(), 'pending')));
     }
 
+    /**
+     * @return LastResult|null
+     */
     public function lastResult(): ?array
     {
-        return data_get($this->store->get(), 'last_result');
+        return data_get($this->state(), 'last_result');
     }
 
     public function score(): int
     {
-        return data_get($this->store->get(), 'score', 0);
+        return data_get($this->state(), 'score', 0);
     }
 
     public function questionNumber(): int
     {
-        return data_get($this->store->get(), 'question_number', 1);
+        return data_get($this->state(), 'question_number', 1);
     }
 
     public function totalQuestions(): int
@@ -210,9 +263,12 @@ class QuizSession
         return self::TOTAL_QUESTIONS;
     }
 
+    /**
+     * @return list<Answer>
+     */
     public function answers(): array
     {
-        return data_get($this->store->get(), 'answers', []);
+        return data_get($this->state(), 'answers', []);
     }
 
     public function dispatchFinishedEvent(User $user): void
@@ -235,7 +291,7 @@ class QuizSession
      */
     public function hiddenOptionIds(): array
     {
-        return data_get($this->store->get(), 'pending.hidden_option_ids', []);
+        return data_get($this->state(), 'pending.hidden_option_ids', []);
     }
 
     /**
@@ -243,7 +299,7 @@ class QuizSession
      */
     public function usedLifelines(): array
     {
-        return data_get($this->store->get(), 'used_lifelines', []);
+        return data_get($this->state(), 'used_lifelines', []);
     }
 
     /**
@@ -273,7 +329,7 @@ class QuizSession
     public function useExtraTime(): int
     {
         $state = $this->claimLifeline(Lifeline::ExtraTime);
-        $state['pending']['extra_seconds'] = ($state['pending']['extra_seconds'] ?? 0) + self::EXTRA_TIME_SECONDS;
+        $state['pending']['extra_seconds'] += self::EXTRA_TIME_SECONDS;
         $this->store->put($state);
 
         return $this->secondsLeft($state['pending']);
@@ -290,6 +346,9 @@ class QuizSession
         return $this->advance($state, $pending, $state['score'], correct: false);
     }
 
+    /**
+     * @return Pending
+     */
     private function freshPending(GeneratedQuestion $question): array
     {
         return [
@@ -302,13 +361,19 @@ class QuizSession
         ];
     }
 
+    /**
+     * @param  Pending  $pending
+     */
     private function secondsLeft(array $pending): int
     {
         $elapsed = now()->timestamp - $pending['question_started_at'];
 
-        return self::DURATION_SECONDS + ($pending['extra_seconds'] ?? 0) - $elapsed;
+        return self::DURATION_SECONDS + $pending['extra_seconds'] - $elapsed;
     }
 
+    /**
+     * @param  Pending  $pending
+     */
     private function isExpired(array $pending): bool
     {
         return $this->secondsLeft($pending) <= 0;
@@ -317,10 +382,12 @@ class QuizSession
     /**
      * Validates and marks the lifeline as spent, returning the updated state
      * WITHOUT saving it — the caller adds its own effect and saves once.
+     *
+     * @return State
      */
     private function claimLifeline(Lifeline $lifeline): array
     {
-        $state = $this->store->get();
+        $state = $this->state();
 
         if (! $state || ! isset($state['pending'])) {
             throw LifelineUnavailable::noActiveQuiz();
@@ -330,12 +397,23 @@ class QuizSession
             throw LifelineUnavailable::questionExpired();
         }
 
-        if (in_array($lifeline->value, $state['used_lifelines'] ?? [], true)) {
+        if (in_array($lifeline->value, $state['used_lifelines'], true)) {
             throw LifelineUnavailable::alreadyUsed();
         }
 
-        $state['used_lifelines'] = [...($state['used_lifelines'] ?? []), $lifeline->value];
-        $state['pending']['lifelines'] = [...($state['pending']['lifelines'] ?? []), $lifeline->value];
+        $state['used_lifelines'] = [...$state['used_lifelines'], $lifeline->value];
+        $state['pending']['lifelines'] = [...$state['pending']['lifelines'], $lifeline->value];
+
+        return $state;
+    }
+
+    /**
+     * @return State|null
+     */
+    private function state(): ?array
+    {
+        /** @var State|null $state */
+        $state = $this->store->get();
 
         return $state;
     }
