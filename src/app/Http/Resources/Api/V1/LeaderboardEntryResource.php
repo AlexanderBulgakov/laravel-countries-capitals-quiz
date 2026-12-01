@@ -16,11 +16,11 @@ class LeaderboardEntryResource extends JsonResource
     {
         return [
             'user' => [
-                'id' => (int) $this['id'],
+                'id' => $this['id'],
                 'name' => $this['name'],
             ],
-            'completed_count' => (int) $this['completed_count'],
-            'rank' => (int) $this['rank'],
+            'completed_count' => $this['completed_count'],
+            'rank' => $this['rank'],
         ];
     }
 }

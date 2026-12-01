@@ -8,6 +8,7 @@ class CacheQuizStateStore implements QuizStateStore
 {
     public const TTL_MINUTES = 60;
 
+    /** @var array<string, mixed>|null */
     private ?array $state = null;
 
     private bool $loaded = false;

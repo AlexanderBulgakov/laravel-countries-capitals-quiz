@@ -15,6 +15,9 @@ use App\Enums\QuizMode;
  */
 final readonly class GeneratedQuestion
 {
+    /**
+     * @param  list<int>  $optionCountryIds
+     */
     public function __construct(
         public QuizMode $mode,
         public int $targetCountryId,

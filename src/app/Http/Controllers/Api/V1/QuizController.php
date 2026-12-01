@@ -173,6 +173,9 @@ class QuizController extends Controller
         });
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function skipResponse(QuizSession $quizSession, User $user): array
     {
         $result = $quizSession->skip();
@@ -189,6 +192,9 @@ class QuizController extends Controller
         }
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function resultResponse(AnswerResult $result, QuizSession $quizSession): array
     {
         return [
@@ -207,6 +213,9 @@ class QuizController extends Controller
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function stateResponse(QuizSession $quizSession, GeneratedQuestion $question): array
     {
         return [

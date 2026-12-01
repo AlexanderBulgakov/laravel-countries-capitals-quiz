@@ -6,12 +6,21 @@ use App\Enums\QuizOutcome;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type Ranking array{id: int, name: string, completed_count: int, rank: int}
+ */
 class Leaderboard
 {
     public const TOP_LIMIT = 100;
 
+    /**
+     * @var list<Ranking>|null
+     */
     private ?array $rankings = null;
 
+    /**
+     * @return list<Ranking>
+     */
     public function rankings(): array
     {
         return $this->rankings ??= Cache::tags(['leaderboard'])->remember(
@@ -28,17 +37,28 @@ class Leaderboard
                     ->groupBy('users.id')
                     ->orderByDesc('completed_count')
                     ->get()
-                    ->map(fn ($row) => (array) $row)
+                    ->map(fn ($row) => [
+                        'id' => (int) $row->id,
+                        'name' => $row->name,
+                        'completed_count' => (int) $row->completed_count,
+                        'rank' => (int) $row->rank,
+                    ])
                     ->all();
             }
         );
     }
 
+    /**
+     * @return list<Ranking>
+     */
     public function top(): array
     {
         return collect($this->rankings())->filter(fn ($row) => $row['rank'] <= self::TOP_LIMIT)->values()->all();
     }
 
+    /**
+     * @return Ranking|null
+     */
     public function positionOf(int $userId): ?array
     {
         return collect($this->rankings())->firstWhere('id', $userId);

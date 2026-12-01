@@ -13,6 +13,8 @@ class QuestionGenerator
     /**
      * whereHas('capitals') everywhere below — a country synced without a
      * capital row can't be rendered as a question or an option.
+     *
+     * @param  list<int>  $excludeCountryIds
      */
     public function generate(QuizMode $mode, array $excludeCountryIds = [], ?Difficulty $difficulty = null): GeneratedQuestion
     {
@@ -59,6 +61,9 @@ class QuestionGenerator
         );
     }
 
+    /**
+     * @param  list<int>  $excludeCountryIds
+     */
     private function pickTarget(array $excludeCountryIds, ?Difficulty $difficulty): ?Country
     {
         return Country::query()

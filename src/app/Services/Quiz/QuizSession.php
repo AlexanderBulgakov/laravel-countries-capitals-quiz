@@ -238,6 +238,9 @@ class QuizSession
         return data_get($this->store->get(), 'pending.hidden_option_ids', []);
     }
 
+    /**
+     * @return list<string>
+     */
     public function usedLifelines(): array
     {
         return data_get($this->store->get(), 'used_lifelines', []);
