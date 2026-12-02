@@ -158,7 +158,9 @@ class CountriesSync extends Command
      */
     private function activeMemberships(array $memberships): array
     {
-        return collect($memberships)->filter()->keys()->all();
+        return array_values(
+            collect($memberships)->filter()->keys()->all()
+        );
     }
 
     /**

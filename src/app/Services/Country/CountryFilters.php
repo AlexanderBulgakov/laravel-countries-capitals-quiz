@@ -42,13 +42,14 @@ final readonly class CountryFilters
                 default => null,
             },
             language: self::languageCode($request),
-            memberships: collect(Arr::wrap($request->query('memberships')))
-                ->filter(fn ($value) => is_string($value))
-                ->unique()
-                ->map(fn (string $value) => Membership::tryFrom($value))
-                ->filter()
-                ->values()
-                ->all(),
+            memberships: array_values(
+                collect(Arr::wrap($request->query('memberships')))
+                    ->filter(fn ($value) => is_string($value))
+                    ->unique()
+                    ->map(fn (string $value) => Membership::tryFrom($value))
+                    ->filter()
+                    ->all()
+            ),
         );
     }
 

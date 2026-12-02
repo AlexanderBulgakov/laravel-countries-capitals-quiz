@@ -46,13 +46,14 @@ class QuestionGenerator
             $distractorIds = $distractorIds->merge($extraIds);
         }
 
-        $optionCountryIds = collect([$target->id])
-            ->merge($distractorIds)
-            ->shuffle()
-            // Re-keys 0..3 after shuffle — without it, non-sequential int keys
-            // would json_encode() as an object instead of an array.
-            ->values()
-            ->all();
+        // Re-keys 0..3 after shuffle — without it, non-sequential int keys
+        // would json_encode() as an object instead of an array.
+        $optionCountryIds = array_values(
+            collect([$target->id])
+                ->merge($distractorIds)
+                ->shuffle()
+                ->all()
+        );
 
         return new GeneratedQuestion(
             mode: $mode,

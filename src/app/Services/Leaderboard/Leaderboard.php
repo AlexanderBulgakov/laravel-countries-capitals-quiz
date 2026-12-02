@@ -27,7 +27,7 @@ class Leaderboard
             'rankings',
             now()->addMinutes(60),
             function () {
-                return DB::table('users')
+                $rows = DB::table('users')
                     ->join('quiz_attempts', fn ($join) => $join
                         ->on('quiz_attempts.user_id', '=', 'users.id')
                         ->where('quiz_attempts.outcome', QuizOutcome::Completed->value))
@@ -39,11 +39,13 @@ class Leaderboard
                     ->get()
                     ->map(fn ($row) => [
                         'id' => (int) $row->id,
-                        'name' => $row->name,
+                        'name' => (string) $row->name,
                         'completed_count' => (int) $row->completed_count,
                         'rank' => (int) $row->rank,
                     ])
                     ->all();
+
+                return array_values($rows);
             }
         );
     }
@@ -53,7 +55,11 @@ class Leaderboard
      */
     public function top(): array
     {
-        return collect($this->rankings())->filter(fn ($row) => $row['rank'] <= self::TOP_LIMIT)->values()->all();
+        return array_values(
+            collect($this->rankings())
+                ->filter(fn ($row) => $row['rank'] <= self::TOP_LIMIT)
+                ->all()
+        );
     }
 
     /**

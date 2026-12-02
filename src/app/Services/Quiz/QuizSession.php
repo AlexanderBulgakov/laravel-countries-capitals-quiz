@@ -310,12 +310,13 @@ class QuizSession
         $state = $this->claimLifeline(Lifeline::FiftyFifty);
         $pending = $state['pending'];
 
-        $hiddenIds = collect($pending['option_country_ids'])
-            ->reject(fn (int $id) => $id === $pending['target_country_id'])
-            ->shuffle()
-            ->take(2)
-            ->values()
-            ->all();
+        $hiddenIds = array_values(
+            collect($pending['option_country_ids'])
+                ->reject(fn (int $id) => $id === $pending['target_country_id'])
+                ->shuffle()
+                ->take(2)
+                ->all()
+        );
 
         $state['pending']['hidden_option_ids'] = $hiddenIds;
         $this->store->put($state);
@@ -329,6 +330,9 @@ class QuizSession
     public function useExtraTime(): int
     {
         $state = $this->claimLifeline(Lifeline::ExtraTime);
+
+        assert($state['pending'] !== null);
+
         $state['pending']['extra_seconds'] += self::EXTRA_TIME_SECONDS;
         $this->store->put($state);
 
@@ -354,7 +358,7 @@ class QuizSession
         return [
             'target_country_id' => $question->targetCountryId,
             'option_country_ids' => $question->optionCountryIds,
-            'question_started_at' => now()->timestamp,
+            'question_started_at' => now()->getTimestamp(),
             'lifelines' => [],
             'hidden_option_ids' => [],
             'extra_seconds' => 0,
@@ -366,7 +370,7 @@ class QuizSession
      */
     private function secondsLeft(array $pending): int
     {
-        $elapsed = now()->timestamp - $pending['question_started_at'];
+        $elapsed = now()->getTimestamp() - $pending['question_started_at'];
 
         return self::DURATION_SECONDS + $pending['extra_seconds'] - $elapsed;
     }
