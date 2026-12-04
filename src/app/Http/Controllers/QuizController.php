@@ -63,8 +63,10 @@ class QuizController extends Controller
 
     private function resultResponse(AnswerResult $result, QuizSession $quizSession): JsonResponse
     {
-        if ($result->finished && auth()->check()) {
-            $quizSession->dispatchFinishedEvent(auth()->user());
+        $user = auth()->user();
+
+        if ($result->finished && $user) {
+            $quizSession->dispatchFinishedEvent($user);
         }
 
         return response()->json([

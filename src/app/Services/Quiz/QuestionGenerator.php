@@ -7,6 +7,7 @@ use App\Enums\QuizMode;
 use App\Models\Country;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class QuestionGenerator
 {
@@ -21,7 +22,8 @@ class QuestionGenerator
         // A tier can run dry on tiny datasets (tests, a half-synced dev DB) -
         // a question of the wrong difficulty beats a 500 mid-game.
         $target = $this->pickTarget($excludeCountryIds, $difficulty)
-            ?? $this->pickTarget($excludeCountryIds, null);
+            ?? $this->pickTarget($excludeCountryIds, null)
+            ?? throw new RuntimeException('No countries with capitals — run countries:sync first.');
 
         $distractorIds = Country::query()
             ->whereHas('capitals')
@@ -70,7 +72,7 @@ class QuestionGenerator
         return Country::query()
             ->whereHas('capitals')
             ->whereNotIn('id', $excludeCountryIds)
-            ->when($difficulty, fn ($query) => $query->whereIn('id', $this->tierIds($difficulty)))
+            ->when($difficulty, fn ($query, Difficulty $difficulty) => $query->whereIn('id', $this->tierIds($difficulty)))
             ->inRandomOrder()
             ->first();
     }

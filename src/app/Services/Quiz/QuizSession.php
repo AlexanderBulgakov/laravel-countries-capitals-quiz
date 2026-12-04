@@ -111,6 +111,9 @@ class QuizSession
     public function submitAnswer(?int $selectedCountryId): AnswerResult
     {
         $state = $this->state();
+
+        assert($state !== null && $state['pending'] !== null);
+
         $pending = $state['pending'];
 
         $expired = $this->isExpired($pending);
@@ -275,6 +278,8 @@ class QuizSession
     {
         $lastResult = $this->lastResult();
 
+        assert($lastResult !== null);
+
         QuizAttemptFinished::dispatch(
             user: $user,
             mode: QuizMode::from($lastResult['mode']),
@@ -308,6 +313,9 @@ class QuizSession
     public function useFiftyFifty(): array
     {
         $state = $this->claimLifeline(Lifeline::FiftyFifty);
+
+        assert($state['pending'] !== null);
+
         $pending = $state['pending'];
 
         $hiddenIds = array_values(
@@ -342,6 +350,9 @@ class QuizSession
     public function skip(): AnswerResult
     {
         $state = $this->claimLifeline(Lifeline::Skip);
+
+        assert($state['pending'] !== null);
+
         $pending = $state['pending'];
 
         $state = $this->recordAnswer($state, $pending, null);

@@ -15,16 +15,15 @@ class QuestionPresenter
         $countries = Country::query()
             ->with('capitals')
             ->whereIn('id', $question->optionCountryIds)
-            ->get()
-            ->keyBy('id');
+            ->get();
 
-        $target = $countries[$question->targetCountryId];
+        $target = $countries->firstOrFail('id', $question->targetCountryId);
 
         return [
             'prompt' => $question->mode->promptLabel($target),
             'options' => collect($question->optionCountryIds)->map(fn ($id) => [
                 'id' => $id,
-                'label' => $question->mode->optionLabel($countries[$id]),
+                'label' => $question->mode->optionLabel($countries->firstOrFail('id', $id)),
             ]),
         ];
     }
