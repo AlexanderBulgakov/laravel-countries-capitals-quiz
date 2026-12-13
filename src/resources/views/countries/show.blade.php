@@ -85,13 +85,21 @@
                     @if (!is_null($country->region))
                         <dt class="text-gray-500">Region</dt>
                         <dd class="font-medium text-gray-900">
-                            {{ $country->region }}
+                            <a
+                                href="{{ route('countries.index', ['region' => $country->region]) }}"
+                                class="text-blue-500 hover:underline"
+                                >{{ $country->region }}</a
+                            >
                         </dd>
                     @endif
                     @if (!is_null($country->subregion))
                         <dt class="text-gray-500">Subregion</dt>
                         <dd class="font-medium text-gray-900">
-                            {{ $country->subregion }}
+                            <a
+                                href="{{ route('countries.index', ['subregion' => $country->subregion]) }}"
+                                class="text-blue-500 hover:underline"
+                                >{{ $country->subregion }}</a
+                            >
                         </dd>
                     @endif
                     @if (filled($country->continents))
@@ -104,10 +112,12 @@
                         <dt class="text-gray-500">Language(s)</dt>
                         <dd class="font-medium text-gray-900">
                             @foreach ($country->languages as $language)
-                                <span
-                                    class="mr-2 mb-2 inline-block rounded-xl border border-gray-200 p-2"
-                                    >{{ $language->name }}</span
+                                <a
+                                    href="{{ route('countries.index', ['language' => $language->iso639_3]) }}"
+                                    class="text-blue-500 hover:underline"
+                                    >{{ $language->name }}</a
                                 >
+                                <span>{{ !$loop->last ? ', ' : '' }}</span>
                             @endforeach
                         </dd>
                     @endif
@@ -148,10 +158,12 @@
                         <dt class="text-gray-500">Memberships</dt>
                         <dd class="font-medium text-gray-900">
                             @foreach ($memberships as $membership)
-                                <span
-                                    class="mr-2 mb-2 inline-block rounded-xl border border-gray-200 p-2"
-                                    >{{ $membership->label() }}</span
+                                <a
+                                    href="{{ route('countries.index', ['memberships[]' => $membership->value]) }}"
+                                    class="text-blue-500 hover:underline"
+                                    >{{ $membership->label() }}</a
                                 >
+                                <span>{{ !$loop->last ? ', ' : '' }}</span>
                             @endforeach
                         </dd>
                     @endif
