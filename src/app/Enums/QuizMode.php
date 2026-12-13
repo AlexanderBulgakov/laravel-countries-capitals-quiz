@@ -21,7 +21,7 @@ enum QuizMode: string
     {
         return match ($this) {
             self::CountryToCapital => $country->name_common,
-            self::CapitalToCountry => $country->capitals->first()->name,
+            self::CapitalToCountry => $country->capitals->firstOrFail()->name,
         };
     }
 
@@ -32,7 +32,7 @@ enum QuizMode: string
             // for South Africa, never Cape Town/Bloemfontein) — a deliberate
             // simplification. Fix plan (pick one random capital id once at
             // generation time).
-            self::CountryToCapital => $country->capitals->first()->name,
+            self::CountryToCapital => $country->capitals->firstOrFail()->name,
             self::CapitalToCountry => $country->name_common,
         };
     }

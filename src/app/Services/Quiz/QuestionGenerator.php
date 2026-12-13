@@ -7,19 +7,23 @@ use App\Enums\QuizMode;
 use App\Models\Country;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class QuestionGenerator
 {
     /**
      * whereHas('capitals') everywhere below — a country synced without a
      * capital row can't be rendered as a question or an option.
+     *
+     * @param  list<int>  $excludeCountryIds
      */
     public function generate(QuizMode $mode, array $excludeCountryIds = [], ?Difficulty $difficulty = null): GeneratedQuestion
     {
         // A tier can run dry on tiny datasets (tests, a half-synced dev DB) -
         // a question of the wrong difficulty beats a 500 mid-game.
         $target = $this->pickTarget($excludeCountryIds, $difficulty)
-            ?? $this->pickTarget($excludeCountryIds, null);
+            ?? $this->pickTarget($excludeCountryIds, null)
+            ?? throw new RuntimeException('No countries with capitals — run countries:sync first.');
 
         $distractorIds = Country::query()
             ->whereHas('capitals')
@@ -44,13 +48,14 @@ class QuestionGenerator
             $distractorIds = $distractorIds->merge($extraIds);
         }
 
-        $optionCountryIds = collect([$target->id])
-            ->merge($distractorIds)
-            ->shuffle()
-            // Re-keys 0..3 after shuffle — without it, non-sequential int keys
-            // would json_encode() as an object instead of an array.
-            ->values()
-            ->all();
+        // Re-keys 0..3 after shuffle — without it, non-sequential int keys
+        // would json_encode() as an object instead of an array.
+        $optionCountryIds = array_values(
+            collect([$target->id])
+                ->merge($distractorIds)
+                ->shuffle()
+                ->all()
+        );
 
         return new GeneratedQuestion(
             mode: $mode,
@@ -59,12 +64,15 @@ class QuestionGenerator
         );
     }
 
+    /**
+     * @param  list<int>  $excludeCountryIds
+     */
     private function pickTarget(array $excludeCountryIds, ?Difficulty $difficulty): ?Country
     {
         return Country::query()
             ->whereHas('capitals')
             ->whereNotIn('id', $excludeCountryIds)
-            ->when($difficulty, fn ($query) => $query->whereIn('id', $this->tierIds($difficulty)))
+            ->when($difficulty, fn ($query, Difficulty $difficulty) => $query->whereIn('id', $this->tierIds($difficulty)))
             ->inRandomOrder()
             ->first();
     }

@@ -64,6 +64,8 @@ class Country extends Model
 
     /**
      * The capitals belonging to this country (can be more than one — see Capital).
+     *
+     * @return HasMany<Capital, $this>
      */
     public function capitals(): HasMany
     {
@@ -124,10 +126,11 @@ class Country extends Model
     /** @return list<Membership> */
     public function knownMemberships(): array
     {
-        return collect($this->memberships)
-            ->map(fn (string $key) => Membership::tryFrom($key))
-            ->filter()
-            ->values()
-            ->all();
+        return array_values(
+            collect($this->memberships)
+                ->map(fn (string $key) => Membership::tryFrom($key))
+                ->filter()
+                ->all()
+        );
     }
 }

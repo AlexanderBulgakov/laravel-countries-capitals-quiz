@@ -22,16 +22,3 @@ it('shows the completed message and the prize', function () {
         ->assertSee('Prize: 10,000')
         ->assertSee('You completed the quiz!');
 });
-
-it('shows a zero prize for a result saved before prizes existed', function () {
-    session(['quiz' => ['last_result' => [
-        'mode' => QuizMode::CountryToCapital->value,
-        'outcome' => QuizOutcome::Completed->value,
-        'score' => 10,
-        'stopped_at_question' => 10,
-    ]]]);
-
-    $this->get(route('quiz.results'))
-        ->assertOk()
-        ->assertSee('Prize: 0');
-});

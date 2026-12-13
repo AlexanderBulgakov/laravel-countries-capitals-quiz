@@ -86,6 +86,8 @@ class CountriesSync extends Command
      * isn't guaranteed non-empty/unique across all API entries, while uuid is
      * REST Countries' own internal identifier — always present, guaranteed
      * unique by construction.
+     *
+     * @param  array<string, mixed>  $data
      */
     private function syncCountry(array $data): Country
     {
@@ -156,7 +158,9 @@ class CountriesSync extends Command
      */
     private function activeMemberships(array $memberships): array
     {
-        return collect($memberships)->filter()->keys()->all();
+        return array_values(
+            collect($memberships)->filter()->keys()->all()
+        );
     }
 
     /**

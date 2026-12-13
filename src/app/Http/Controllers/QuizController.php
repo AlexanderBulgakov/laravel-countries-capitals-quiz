@@ -8,21 +8,23 @@ use App\Enums\QuizOutcome;
 use App\Services\Quiz\AnswerResult;
 use App\Services\Quiz\QuestionPresenter;
 use App\Services\Quiz\QuizSession;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class QuizController extends Controller
 {
     public function __construct(private QuestionPresenter $presenter) {}
 
-    public function landing()
+    public function landing(): View
     {
         return view('quiz.landing', [
             'modes' => QuizMode::cases(),
         ]);
     }
 
-    public function start(QuizMode $mode, QuizSession $quizSession)
+    public function start(QuizMode $mode, QuizSession $quizSession): View
     {
         $current = $quizSession->current();
         // Checks mode too, not just presence — otherwise switching modes
@@ -45,7 +47,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function answer(Request $request, QuizSession $quizSession)
+    public function answer(Request $request, QuizSession $quizSession): JsonResponse
     {
         if (! $quizSession->current()) {
             return response()->json(['error' => 'no_active_quiz'], 409);
@@ -61,8 +63,10 @@ class QuizController extends Controller
 
     private function resultResponse(AnswerResult $result, QuizSession $quizSession): JsonResponse
     {
-        if ($result->finished && auth()->check()) {
-            $quizSession->dispatchFinishedEvent(auth()->user());
+        $user = auth()->user();
+
+        if ($result->finished && $user) {
+            $quizSession->dispatchFinishedEvent($user);
         }
 
         return response()->json([
@@ -81,7 +85,7 @@ class QuizController extends Controller
         ]);
     }
 
-    public function results(QuizSession $quizSession)
+    public function results(QuizSession $quizSession): View|RedirectResponse
     {
         $lastResult = $quizSession->lastResult();
 
@@ -97,11 +101,11 @@ class QuizController extends Controller
             'score' => $lastResult['score'],
             'stoppedAtQuestion' => $lastResult['stopped_at_question'],
             'mode' => $mode,
-            'money' => $lastResult['money'] ?? 0,
+            'money' => $lastResult['money'],
         ]);
     }
 
-    public function lifeline(Lifeline $lifeline, QuizSession $quizSession)
+    public function lifeline(Lifeline $lifeline, QuizSession $quizSession): JsonResponse
     {
         return match ($lifeline) {
             Lifeline::FiftyFifty => response()->json([

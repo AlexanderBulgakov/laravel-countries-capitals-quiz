@@ -25,7 +25,7 @@ class WeatherSync extends Command
             ->pluck('id')
             ->chunk(self::CHUNK_SIZE)
             ->map(
-                fn ($ids) => new SyncCapitalWeatherJob($ids->values()->all())
+                fn ($ids) => new SyncCapitalWeatherJob(array_values($ids->all()))
             );
 
         if ($jobs->isEmpty()) {
