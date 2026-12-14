@@ -87,7 +87,7 @@
                         <dd class="font-medium text-gray-900">
                             <a
                                 href="{{ route('countries.index', ['region' => $country->region]) }}"
-                                class="text-blue-500 hover:underline"
+                                class="underline hover:no-underline hover:text-blue-600"
                                 >{{ $country->region }}</a
                             >
                         </dd>
@@ -97,7 +97,7 @@
                         <dd class="font-medium text-gray-900">
                             <a
                                 href="{{ route('countries.index', ['subregion' => $country->subregion]) }}"
-                                class="text-blue-500 hover:underline"
+                                class="underline hover:no-underline hover:text-blue-600"
                                 >{{ $country->subregion }}</a
                             >
                         </dd>
@@ -114,7 +114,7 @@
                             @foreach ($country->languages as $language)
                                 <a
                                     href="{{ route('countries.index', ['language' => $language->iso639_3]) }}"
-                                    class="text-blue-500 hover:underline"
+                                    class="underline hover:no-underline hover:text-blue-600"
                                     >{{ $language->name }}</a
                                 >
                                 <span>{{ !$loop->last ? ', ' : '' }}</span>
@@ -160,7 +160,7 @@
                             @foreach ($memberships as $membership)
                                 <a
                                     href="{{ route('countries.index', ['memberships[]' => $membership->value]) }}"
-                                    class="text-blue-500 hover:underline"
+                                    class="underline hover:no-underline hover:text-blue-600"
                                     >{{ $membership->label() }}</a
                                 >
                                 <span>{{ !$loop->last ? ', ' : '' }}</span>
