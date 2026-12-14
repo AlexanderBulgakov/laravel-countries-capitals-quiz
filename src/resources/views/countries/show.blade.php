@@ -17,23 +17,33 @@
         <p class="mb-6 font-semibold">{{ $country->descriptions_short }}</p>
     @endif
     <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
-        @if ($country->flag_url)
-            <div
-                class="mb-6 w-full rounded-xl border border-gray-200 p-4 shadow-sm sm:p-6"
-            >
+        <div
+            class="mb-6 w-full rounded-xl border border-gray-200 p-4 shadow-sm sm:p-6"
+        >
+            @if ($country->flag_url)
                 <img
                     src="{{ $country->flag_url }}"
                     alt="Flag of {{ $country->name_common }}"
                     class="mb-2 border border-gray-900"
                 />
-            </div>
-        @endif
+            @endif
+
+            <div id="map" style="height: 450px"></div>
+            @push ('scripts')
+                @vite ('resources/js/country-map.js')
+            @endpush
+        </div>
         <div>
             @foreach ($country->capitals as $capital)
                 <div
                     class="mb-6 w-full rounded-xl border border-gray-200 p-4 shadow-sm sm:p-6"
                 >
-                    <h2 class="mb-3 text-lg font-semibold">
+                    <h2
+                        class="js-capital mb-3 text-lg font-semibold"
+                        data-lat="{{ $capital->lat }}"
+                        data-lng="{{ $capital->lng }}"
+                        data-name="{{ $capital->name }}"
+                    >
                         {{ $capital->name }}
                     </h2>
                     @php $weather = $capital->weather; @endphp
@@ -87,7 +97,7 @@
                         <dd class="font-medium text-gray-900">
                             <a
                                 href="{{ route('countries.index', ['region' => $country->region]) }}"
-                                class="underline hover:no-underline hover:text-blue-600"
+                                class="underline hover:text-blue-600 hover:no-underline"
                                 >{{ $country->region }}</a
                             >
                         </dd>
@@ -97,7 +107,7 @@
                         <dd class="font-medium text-gray-900">
                             <a
                                 href="{{ route('countries.index', ['subregion' => $country->subregion]) }}"
-                                class="underline hover:no-underline hover:text-blue-600"
+                                class="underline hover:text-blue-600 hover:no-underline"
                                 >{{ $country->subregion }}</a
                             >
                         </dd>
@@ -114,7 +124,7 @@
                             @foreach ($country->languages as $language)
                                 <a
                                     href="{{ route('countries.index', ['language' => $language->iso639_3]) }}"
-                                    class="underline hover:no-underline hover:text-blue-600"
+                                    class="underline hover:text-blue-600 hover:no-underline"
                                     >{{ $language->name }}</a
                                 >
                                 <span>{{ !$loop->last ? ', ' : '' }}</span>
@@ -160,7 +170,7 @@
                             @foreach ($memberships as $membership)
                                 <a
                                     href="{{ route('countries.index', ['memberships[]' => $membership->value]) }}"
-                                    class="underline hover:no-underline hover:text-blue-600"
+                                    class="underline hover:text-blue-600 hover:no-underline"
                                     >{{ $membership->label() }}</a
                                 >
                                 <span>{{ !$loop->last ? ', ' : '' }}</span>
