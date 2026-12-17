@@ -2,14 +2,11 @@
 
 A country/capital guessing quiz built with Laravel — global leaderboard,
 increasing difficulty levels, live weather data for capitals.
-A learning/portfolio project focused on backend fundamentals: a versioned
+A learning project focused on backend fundamentals: a versioned
 REST API, external API sync, queues and scheduling, caching, and tests.
 
 ![CI](https://github.com/AlexanderBulgakov/laravel-countries-capitals-quiz/actions/workflows/ci.yml/badge.svg)
-![Status](https://img.shields.io/badge/status-work%20in%20progress-yellow)
-
-> 🚧 **Work in progress.** 8/9 phases complete. Not feature-complete yet —
-> see commit history for current progress.
+![Status](https://img.shields.io/badge/status-completed-brightgreen)
 
 The quiz is playable end to end, for guests and registered users alike:
 pick "guess the capital" or "guess the country" and answer 10 questions
@@ -148,3 +145,33 @@ docker compose exec app php artisan test
 - `docker/php/entrypoint.sh` — first-run bootstrap.
 - `docker/nginx/default.conf` — standard Laravel nginx config.
 - `src/` — the Laravel app (bind-mounted, lives on the host).
+
+## Screenshots
+
+**Home page**
+
+![Home page screenshot](screenshots/Home.png)
+
+**Countries page**
+
+![Countries page screenshot](screenshots/Countries.png)
+
+**Country page**
+
+![Country page screenshot](screenshots/Canada.png)
+
+**Leaderboard page**
+
+![Leaderboard page screenshot](screenshots/Leaderboard.png)
+
+**My Attempts page**
+
+![My Attempts page screenshot](screenshots/My-Attempts.png)
+
+**Attempt page**
+
+![Attempt page screenshot](screenshots/Attempt.png)
+
+**Quiz page**
+
+![Quiz page screenshot](screenshots/Quiz.png)
